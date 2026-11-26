@@ -17,3 +17,6 @@ Os dados de captura são sintéticos. Os termos iniciais em `/termos` devem ser 
 - [Publicação e variáveis](docs/PUBLICACAO.md)
 - [Protocolo da máquina e do simulador](docs/INTEGRACAO.md)
 - [Capturas de navegação](docs/capturas-final)
+
+- [Operação final e recuperação](docs/OPERACAO_FINAL.md)
+- [Integração demonstrativa online](docs/INTEGRACAO_ONLINE.md)

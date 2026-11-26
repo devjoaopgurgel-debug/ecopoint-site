@@ -1,15 +1,13 @@
-import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {sql} from 'drizzle-orm';
 import {db} from './db';
 import {demoDb} from './demo-db';
 import {isFairDemo} from './environment';
 import {demonstrationGrams,pointsFor} from './conversion';
 
-export const materials=['PET','METAL','PAPEL'] as const;
-export type Material=(typeof materials)[number];
+import {materials,OperationError,secretHash,type Material} from './operation-contract';
+export {materials,OperationError,secretHash,type Material} from './operation-contract';
 type Transaction=Parameters<Parameters<typeof db.transaction>[0]>[0];
-export class OperationError extends Error { constructor(message:string,readonly status=409){super(message);} }
-export const secretHash=(value:string)=>createHash('sha256').update(value).digest('hex');
 export function secretMatches(a:string,b:string){return Boolean(b)&&timingSafeEqual(Buffer.from(secretHash(a),'hex'),Buffer.from(secretHash(b),'hex'));}
 export async function qrCode(user:string){
  const code='ECO-'+randomBytes(16).toString('hex').toUpperCase();

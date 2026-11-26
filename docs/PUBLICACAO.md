@@ -19,11 +19,11 @@ Configure `DEMO_DATABASE_URL` com esse papel e verifique que ele recebe erro de 
 
 ## 3D privado
 
-Versione `simulator/dist` na raiz privada. A rota do gateway verifica a credencial antes de servir HTML, JavaScript, fontes, texturas e API. Configure `ECOPOINT_SITE_URL` com a origem HTTPS do site e `ECOPOINT_3D_MEMBERS` como JSON com exatamente três contas individuais, cada uma com uma senha aleatória e independente de pelo menos 32 caracteres.
+Versione `simulator/dist` na raiz privada. A rota do gateway verifica a credencial antes de servir HTML, JavaScript, fontes, texturas e API. Configure `ECOPOINT_SITE_URL` com a origem HTTPS do site e `ECOPOINT_3D_MEMBERS` como JSON com a única conta ecopoint e a senha configurada, de 12 a 128 caracteres.
 
 Ative **Vercel Authentication** com proteção de todos os deployments e convide somente os três integrantes. Confira a aplicação de proteção também no domínio de produção e em todas as URLs diretas. Use a MFA da conta Vercel para esses integrantes. Para administradores do site, autenticação em duas etapas via Better Auth requer habilitação, migração e fluxo de recuperação próprios e permanece pendente.
 
-Antes de distribuir a URL, verifique em sessão anônima que o HTML, um recurso real em `/assets` e a API são bloqueados. Teste as três contas autorizadas de forma independente. Verifique também as regras de privacidade e autorizações aplicáveis antes de coletar dados reais, inclusive de estudantes menores de idade.
+Antes de distribuir a URL, verifique em sessão anônima que o HTML, um recurso real em `/assets` e a API são bloqueados. Teste o acesso com a conta ecopoint. Verifique também as regras de privacidade e autorizações aplicáveis antes de coletar dados reais, inclusive de estudantes menores de idade.
 
 - [Proteção de deployments de produção na Vercel](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan)
 - [Variáveis de ambiente na Vercel](https://vercel.com/docs/environment-variables)

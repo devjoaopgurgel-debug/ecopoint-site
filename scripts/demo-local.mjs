@@ -90,11 +90,14 @@ async function dependencies(){
 }
 async function settings(){
  const file=join(state,'config.json');
- if(await exists(file))return JSON.parse(await readFile(file,'utf8'));
+ if(await exists(file)){
+  const config=JSON.parse(await readFile(file,'utf8'));
+  return {...config,members:{ecopoint:config.members?.ecopoint??config.members?.equipe1??secret()}};
+ }
  const config={
   dbPassword:secret(),demoDbPassword:secret(),authSecret:secret(),demoToken:secret(),machineToken:secret(),machineId:randomUUID(),
   accounts:[{name:'Visitante ECOPOINT',email:'usuario@ecopoint.test',password:secret()},{name:'Admin ECOPOINT',email:'admin@ecopoint.test',password:secret()}],
-  members:Object.fromEntries(['equipe1','equipe2','equipe3'].map(name=>[name,secret()])),
+  members:{ecopoint:secret()},
   operations:[randomUUID(),randomUUID(),randomUUID()]
  };
  await writeFile(file,JSON.stringify(config,null,2),{flag:'wx'});
@@ -165,7 +168,7 @@ async function check(config,env,pg){
  finally{await restricted.end();}
  const totals=async()=> (await pool.query('SELECT (SELECT count(*) FROM deposits) AS deposits, (SELECT count(*) FROM point_entries) AS entries, (SELECT sum(balance) FROM point_wallets) AS balance')).rows[0];
  const before=await totals();
- const headers={Authorization:authHeader('equipe1',config.members.equipe1)};
+ const headers={Authorization:authHeader('ecopoint',config.members.ecopoint)};
  assert.equal((await http(modelUrl+'/api/demo/user',{headers})).status,200);
  const started=await json(modelUrl+'/api/demo/start',{requestId:randomUUID(),material:'METAL'},headers);
  const result=await json(modelUrl+'/api/demo/complete',{id:started.id},headers);
@@ -208,7 +211,7 @@ try{
  const env={
   ...process.env,NODE_ENV:'development',NEXT_TELEMETRY_DISABLED:'1',ECOPOINT_LOCAL_DEMO:'true',
   DATABASE_URL:`postgresql://${owner}:${config.dbPassword}@127.0.0.1:${dbPort}/${dbName}`,
-  DATABASE_URL_DIRECT:'',DEMO_DATABASE_URL:`postgresql://${demoRole}:${config.demoDbPassword}@127.0.0.1:${dbPort}/${dbName}`,
+  ECOPOINT_ONLINE_DEMO:'false',ONLINE_DEMO_DATABASE_URL:'',ONLINE_DEMO_IDENTITY_DATABASE_URL:'', DATABASE_URL_DIRECT:'',DEMO_DATABASE_URL:`postgresql://${demoRole}:${config.demoDbPassword}@127.0.0.1:${dbPort}/${dbName}`,
   BETTER_AUTH_URL:siteUrl,BETTER_AUTH_SECRET:config.authSecret,REQUIRE_EMAIL_VERIFICATION:'false',
   RESEND_API_KEY:'',MAIL_FROM:'',VERCEL:'',PGPASSWORD:'',PGOPTIONS:'',
   ECOPOINT_TEST_MAILBOX:join(state,'emails.jsonl'),ECOPOINT_TEST_URL:siteUrl,

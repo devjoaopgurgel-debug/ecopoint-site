@@ -17,6 +17,8 @@ O servidor calcula a pontuação por divisão inteira. As regras iniciais são P
 
 ## Gateway 3D
 
+Para vincular o QR de contas de produção a operações simuladas, use a [integração online](INTEGRACAO_ONLINE.md). O fluxo abaixo descreve a feira local e o modo anônimo legado.
+
 O navegador usa `/api/demo/*` no próprio gateway 3D. Só o gateway, autenticado individualmente, envia o token para `/api/v1/demo/*` no servidor do site. Ele nunca repassa credenciais de banco ou o token ao navegador.
 
 Na instalação Windows de feira a sequência `fair-identify → fair-start → fair-complete` associa um QR local à sessão de quinze minutos e ao UUID idempotente do ciclo. `fair-start` recebe o material e fixa peso fictício e taxa. `fair-complete` exige que o ciclo tenha decorrido e acrescenta um depósito marcado `demo` somente no banco local isolado. `fair-cancel` invalida o ciclo antes do crédito. A aprovação administrativa mantém a origem.

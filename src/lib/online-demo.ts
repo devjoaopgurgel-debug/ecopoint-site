@@ -1,0 +1,139 @@
+import pg from 'pg';
+import {z} from 'zod';
+import {demonstrationGrams,pointsFor} from './conversion';
+import {materials,OperationError,secretHash} from './operation-contract';
+
+type Cycle={
+ id:string; session_id:string|null; material:keyof typeof demonstrationGrams;
+ weight:number; simulated_points:number; state:'started'|'completed'|'cancelled';
+ elapsed:boolean; fresh:boolean;
+};
+type Identification={subject:string;qr_hash:string;fresh:boolean};
+const rates={PET:10,METAL:5,PAPEL:10} as const;
+const start=z.object({requestId:z.uuid(),material:z.enum(materials)}).strict();
+const linkedStart=start.extend({sessionId:z.uuid()});
+const anonymousCycle=z.object({id:z.uuid()}).strict();
+const linkedCycle=anonymousCycle.extend({sessionId:z.uuid()});
+
+export const onlineDemoEnabled=process.env.ECOPOINT_ONLINE_DEMO==='true';
+function unavailable():never {throw new OperationError('Integração online indisponível.',503);}
+function config(value:string|undefined,database:string,user:string){
+ if(!value)unavailable();
+ let url:URL;
+ try{url=new URL(value);}catch{unavailable();}
+ const local=process.env.NODE_ENV!=='production'&&url.hostname==='127.0.0.1'&&url.port==='55496';
+ const hosted=url.hostname.endsWith('.neon.tech')&&url.searchParams.get('sslmode')==='verify-full'&&(!url.port||url.port==='5432');
+ if(!['postgres:','postgresql:'].includes(url.protocol)||(!local&&!hosted)||
+  url.pathname!=='/'+database||url.username!==user||!url.password)unavailable();
+ return {host:url.hostname,port:Number(url.port||5432),database,user,password:decodeURIComponent(url.password),
+  ssl:local?false:{rejectUnauthorized:true},enableChannelBinding:true,max:3,connectionTimeoutMillis:4500,
+  idleTimeoutMillis:10000,allowExitOnIdle:true,query_timeout:9000};
+}
+let pools:{store:pg.Pool;identity:pg.Pool}|undefined;
+function connections(){
+ // Never fall back to DATABASE_URL or to the offline fair pool.
+ if(!onlineDemoEnabled||process.env.ECOPOINT_LOCAL_DEMO==='true')unavailable();
+ if(!pools){
+  const storage=config(process.env.ONLINE_DEMO_DATABASE_URL,'ecopoint_online_demo','ecopoint_demo_runtime');
+  const identity=config(process.env.ONLINE_DEMO_IDENTITY_DATABASE_URL,'neondb','ecopoint_demo_identity');
+  pools={store:new pg.Pool(storage),identity:new pg.Pool(identity)};
+  for(const pool of Object.values(pools))pool.on('error',()=>{});
+ }
+ return pools;
+}
+async function checkStore(client:pg.PoolClient){
+ const {rows:[row]}=await client.query<{ok:boolean}>(`SELECT current_database()='ecopoint_online_demo'
+  AND current_user='ecopoint_demo_runtime' AND EXISTS(SELECT FROM online_demo.installation WHERE version=1) AS ok`);
+ if(!row?.ok)unavailable();
+}
+async function identification(client:pg.PoolClient,pool:pg.Pool,id:string){
+ const {rows:[session]}=await client.query<Identification>(`SELECT subject,qr_hash,expires_at>now() AS fresh
+  FROM online_demo.sessions WHERE id=$1`,[id]);
+ if(!session?.fresh)throw new OperationError('Identificação expirada. Leia o QR novamente.',403);
+ const {rows:[match]}=await pool.query<{valid:boolean}>('SELECT demo_identity.valid($1,$2) AS valid',[session.subject,session.qr_hash]);
+ if(!match?.valid)throw new OperationError('Identificação revogada. Leia o QR novamente.',403);
+}
+function result(cycle:Cycle){
+ return {id:cycle.id,state:cycle.state,status:cycle.state,material:cycle.material,
+  weight:cycle.weight,simulated_grams:cycle.weight,points:cycle.simulated_points,simulated_points:cycle.simulated_points,
+  origin:'demo',scope:'online',realCredits:0};
+}
+function cycleFor(cycle:Cycle|undefined,session:string|null){
+ if(!cycle||cycle.session_id!==session)throw new OperationError('Ciclo não encontrado.',404);
+ return cycle;
+}
+export async function onlineDemoOperation(action:string,body:unknown){
+ const {store,identity}=connections();
+ const client=await store.connect();
+ try{
+  await checkStore(client);
+  if(action==='fair-identify'){
+   const {code}=z.object({code:z.string().trim().toUpperCase().regex(/^ECO-[A-F0-9]{32}$/)}).strict().parse(body);
+   const {rows:[budget]}=await client.query<{attempts:number}>(`UPDATE online_demo.identify_budget SET
+    attempts=CASE WHEN date_trunc('minute',minute)<date_trunc('minute',now()) THEN 1 ELSE LEAST(attempts+1,61) END,
+    minute=date_trunc('minute',now()) WHERE id=true RETURNING attempts`);
+   if(!budget||budget.attempts>60)throw new OperationError('Aguarde antes de tentar novamente.',429);
+   const {rows:[account]}=await identity.query<{id:string|null}>('SELECT demo_identity.resolve($1) AS id',[code]);
+   if(!account?.id)throw new OperationError('Código indisponível ou substituído.',404);
+   const {rows:[session]}=await client.query(`INSERT INTO online_demo.sessions(subject,qr_hash) VALUES($1,$2) RETURNING id,expires_at`,
+    [account.id,secretHash(code)]);
+   return {sessionId:session.id,expiresAt:session.expires_at,firstName:'Conta ECOPOINT',scope:'online'};
+  }
+  if(action==='result'){
+   const {id}=anonymousCycle.parse(body);
+   const {rows:[cycle]}=await client.query<Cycle>('SELECT * FROM online_demo.cycles WHERE id=$1 AND session_id IS NULL',[id]);
+   return result(cycleFor(cycle,null));
+  }
+
+  await client.query('BEGIN');
+  try{
+   await client.query("SET LOCAL statement_timeout='5s'; SET LOCAL lock_timeout='2s'");
+   let cycle:Cycle;
+   if(action==='fair-start'||action==='start'){
+    const input=action==='fair-start'?linkedStart.parse(body):{...start.parse(body),sessionId:null};
+    if(input.sessionId){
+     await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,487222))',[input.sessionId]);
+     await identification(client,identity,input.sessionId);
+    }
+    const checkMatch=(row:Cycle|undefined)=>{
+     if(!row)unavailable();
+     if(row.session_id!==input.sessionId||row.material!==input.material)throw new OperationError('Identificador de operação já utilizado.');
+     return row;
+    };
+    const previous=async()=>(await client.query<Cycle>('SELECT * FROM online_demo.cycles WHERE request_id=$1',[input.requestId])).rows[0];
+    const prior=await previous();
+    if(prior)cycle=checkMatch(prior);
+    else{
+     if(input.sessionId&&(await client.query("SELECT 1 FROM online_demo.cycles WHERE session_id=$1 AND state='started' AND started_at>now()-interval '20 minutes'",[input.sessionId])).rowCount)
+      throw new OperationError('Já existe um ciclo em andamento.');
+     const grams=demonstrationGrams[input.material];
+     const {rows:[inserted]}=await client.query<Cycle>(`INSERT INTO online_demo.cycles(request_id,session_id,material,weight,simulated_points)
+      VALUES($1,$2,$3,$4,$5) ON CONFLICT(request_id) DO NOTHING RETURNING *`,
+      [input.requestId,input.sessionId,input.material,grams,pointsFor(grams,rates[input.material])]);
+     cycle=inserted??checkMatch(await previous());
+    }
+   }else{
+    if(!['fair-complete','fair-cancel','complete'].includes(action))throw new OperationError('Operação desconhecida.',404);
+    const input=action==='complete'?{...anonymousCycle.parse(body),sessionId:null}:linkedCycle.parse(body);
+    const {rows:[row]}=await client.query<Cycle>(`SELECT *,started_at<=now()-interval '20 seconds' AS elapsed,
+     started_at>now()-interval '20 minutes' AS fresh FROM online_demo.cycles WHERE id=$1 FOR UPDATE`,[input.id]);
+    cycle=cycleFor(row,input.sessionId);
+    if(action==='fair-cancel'){
+     if(cycle.state==='started'){
+      await client.query("UPDATE online_demo.cycles SET state='cancelled',finished_at=now() WHERE id=$1",[input.id]);
+      cycle.state='cancelled';
+     }
+    }else{
+     if(input.sessionId)await identification(client,identity,input.sessionId);
+     if(cycle.state!=='completed'){
+      if(cycle.state!=='started'||!cycle.elapsed||!cycle.fresh)throw new OperationError('O ciclo ainda não pode ser concluído.');
+      await client.query("UPDATE online_demo.cycles SET state='completed',finished_at=now() WHERE id=$1",[input.id]);
+      cycle.state='completed';
+     }
+    }
+   }
+   await client.query('COMMIT');
+   return result(cycle);
+  }catch(error){await client.query('ROLLBACK');throw error;}
+ }finally{client.release();}
+}

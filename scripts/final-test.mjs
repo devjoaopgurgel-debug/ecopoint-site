@@ -9,7 +9,7 @@ const url=new URL(process.env.DATABASE_URL??'postgresql://invalid');
 if(url.hostname!=='127.0.0.1'||url.port!=='55491'||url.pathname!=='/ecopoint_2am_demo'||process.env.ECOPOINT_LOCAL_DEMO!=='true')throw new Error('Este teste exige a instalação isolada de feira.');
 const pool=new pg.Pool({connectionString:url.href});
 const members=JSON.parse(process.env.ECOPOINT_3D_MEMBERS??'{}');
-const auth='Basic '+Buffer.from('equipe1:'+members.equipe1).toString('base64');
+const auth='Basic '+Buffer.from('ecopoint:'+members.ecopoint).toString('base64');
 const tag=randomUUID().slice(0,8),password='Ecopoint-local-'+tag;
 const ip='127.40.'+parseInt(tag.slice(0,2),16)+'.'+parseInt(tag.slice(2,4),16);
 const fetcher=(base,path,{body,cookie,authorization,origin=base}={})=>fetch(base+path,{

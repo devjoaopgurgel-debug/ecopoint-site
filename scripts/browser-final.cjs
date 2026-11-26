@@ -105,7 +105,7 @@ async function main(){
  await shot(page,'08-perfil-selo');
  await heading(page,'Segurança da conta').waitFor();
  assert.equal(await (await desktop.request.get(site+'/painel/admin')).status(),404);
- const team=await browser.newContext({viewport:{width:1440,height:1000},locale:'pt-BR',httpCredentials:{username:'equipe1',password:config.members.equipe1}});
+ const team=await browser.newContext({viewport:{width:1440,height:1000},locale:'pt-BR',httpCredentials:{username:'ecopoint',password:config.members.ecopoint??config.members.equipe1}});
  await localOnly(team);
  const machine=await team.newPage();
  await machine.addInitScript(({src})=>{
