@@ -1,0 +1,2529 @@
+{
+  "columns": [
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "request_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_session_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "machine_session_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "material",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "weight",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "grams_per_point",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "state",
+      "type": "text",
+      "required": true,
+      "default": "'started'::text"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "deposit_id",
+      "type": "uuid",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "qr_hash",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "(now() + '00:15:00'::interval)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "request_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "alias",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "material",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "status",
+      "type": "text",
+      "required": true,
+      "default": "'started'::text"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "simulated_grams",
+      "type": "integer",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "simulated_points",
+      "type": "integer",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "completed_at",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "userId",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "accountId",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "providerId",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "accessToken",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "refreshToken",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "idToken",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "accessTokenExpiresAt",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "refreshTokenExpiresAt",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "scope",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "password",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "updatedAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "actor_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "action",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "target",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "details",
+      "type": "jsonb",
+      "required": true,
+      "default": "'{}'::jsonb"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "badge_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "claimed_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "default": "true"
+    },
+    {
+      "scheme": "public",
+      "table": "certificate_settings",
+      "name": "id",
+      "type": "boolean",
+      "required": true,
+      "default": "true"
+    },
+    {
+      "scheme": "public",
+      "table": "certificate_settings",
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "default": "true"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "edition",
+      "type": "text",
+      "required": true,
+      "default": "'2026-feira'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "status",
+      "type": "text",
+      "required": true,
+      "default": "'active'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "signed",
+      "type": "boolean",
+      "required": true,
+      "default": "false"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "corrected_from",
+      "type": "uuid",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "reason",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "decision_at",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "operation_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "machine_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "session_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "material",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "weight",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "points",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "grams_per_point",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "status",
+      "type": "text",
+      "required": true,
+      "default": "'confirmed'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "origin",
+      "type": "text",
+      "required": true,
+      "default": "'real'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "review_reason",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "reviewed_by",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "reviewed_at",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "ecopoint_migrations",
+      "name": "file",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "ecopoint_migrations",
+      "name": "sha256",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "ecopoint_migrations",
+      "name": "applied_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "event_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "code",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "machine_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "window_start",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "count",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "machine_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "(now() + '00:05:00'::interval)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "qr_hash",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "kind",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "default": "true"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "token_hash",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "review_threshold",
+      "type": "integer",
+      "required": true,
+      "default": "20000"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "max_weight",
+      "type": "integer",
+      "required": true,
+      "default": "100000"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "location",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "maintenance",
+      "type": "boolean",
+      "required": true,
+      "default": "false"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "last_contact",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "amount",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "origin",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "reference_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "reason",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "status",
+      "type": "text",
+      "required": true,
+      "default": "'confirmed'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "material",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "grams_per_point",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "balance",
+      "type": "bigint",
+      "required": true,
+      "default": "0"
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "badge_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "code",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "key",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "count",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "lastRequest",
+      "type": "bigint",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "user_id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "reward_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "request_id",
+      "type": "uuid",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "reward_name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "cost",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "status",
+      "type": "text",
+      "required": true,
+      "default": "'requested'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "default": "gen_random_uuid()"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "image_url",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "rules",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "cost",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "stock",
+      "type": "integer",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "default": "true"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "token",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "userId",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "expiresAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "updatedAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "ipAddress",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "userAgent",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "email",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "emailVerified",
+      "type": "boolean",
+      "required": true,
+      "default": "false"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "image",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "updatedAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "termsVersion",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "role",
+      "type": "text",
+      "required": true,
+      "default": "'user'::text"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "blocked",
+      "type": "boolean",
+      "required": true,
+      "default": "false"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "newsletter",
+      "type": "boolean",
+      "required": true,
+      "default": "false"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "deletion_requested_at",
+      "type": "timestamp with time zone",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "deletion_decision",
+      "type": "text",
+      "required": false,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "id",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "identifier",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "value",
+      "type": "text",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "expiresAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": null
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "updatedAt",
+      "type": "timestamp with time zone",
+      "required": true,
+      "default": "now()"
+    }
+  ],
+  "constraints": [
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_deposit_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (deposit_id) REFERENCES deposits(id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_deposit_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (deposit_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_fair_session_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (fair_session_id) REFERENCES demo.fair_sessions(id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_grams_per_point_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((grams_per_point > 0))"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_machine_session_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (machine_session_id) REFERENCES machine_sessions(id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_machine_session_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (machine_session_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_material_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (material) REFERENCES point_rules(material)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_request_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (request_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_state_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((state = ANY (ARRAY['started'::text, 'completed'::text, 'cancelled'::text])))"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_weight_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((weight > 0))"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "fair_sessions_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "fair_sessions_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_alias_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((alias = 'visitante-teste'::text))"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_material_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((material = ANY (ARRAY['PET'::text, 'METAL'::text, 'PAPEL'::text])))"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_request_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (request_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_result",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((((status = 'started'::text) AND (simulated_grams > 0) AND (simulated_points >= 0) AND (completed_at IS NULL)) OR ((status = 'completed'::text) AND (simulated_grams > 0) AND (simulated_points >= 0) AND (completed_at IS NOT NULL)) OR ((status = 'started'::text) AND (simulated_grams IS NULL) AND (simulated_points IS NULL) AND (completed_at IS NULL))))"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_status_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((status = ANY (ARRAY['started'::text, 'completed'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_providerId_accountId_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (\"providerId\", \"accountId\")"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_userId_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"user\"(id) ON DELETE CASCADE"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "audit_log_actor_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (actor_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "audit_log_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "badge_claims_badge_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (badge_id) REFERENCES badges(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "badge_claims_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (user_id, badge_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "badge_claims_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "badges_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificate_settings",
+      "name": "certificate_settings_id_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificate_settings",
+      "name": "certificate_settings_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_corrected_from_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (corrected_from) REFERENCES certificates(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_name_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK (((char_length(name) >= 2) AND (char_length(name) <= 120)))"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_status_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((status = ANY (ARRAY['active'::text, 'superseded'::text, 'revoked'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_grams_per_point_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((grams_per_point > 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_machine_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_machine_id_operation_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (machine_id, operation_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_material_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (material) REFERENCES point_rules(material)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_origin_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((origin = ANY (ARRAY['real'::text, 'demo'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_points_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((points >= 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_reviewed_by_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_session_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (session_id) REFERENCES machine_sessions(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_session_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (session_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_status_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((status = ANY (ARRAY['confirmed'::text, 'review'::text, 'rejected'::text, 'cancelled'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_weight_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK (((weight >= 1) AND (weight <= 100000)))"
+    },
+    {
+      "scheme": "public",
+      "table": "ecopoint_migrations",
+      "name": "ecopoint_migrations_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (file)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_events_code_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((code ~ '^[A-Z][A-Z0-9_]{2,39}$'::text))"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_events_machine_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_events_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (machine_id, event_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "machine_identify_limits_machine_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "machine_identify_limits_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (machine_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "machine_sessions_machine_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "machine_sessions_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "machine_sessions_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machine_weight_limits",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((((review_threshold >= 1) AND (review_threshold <= max_weight)) AND (max_weight <= 100000)))"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK (((kind = 'real'::text) OR (token_hash IS NULL)))"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_kind_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((kind = ANY (ARRAY['real'::text, 'virtual'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_token_hash_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (token_hash)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_amount_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((amount <> 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_origin_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((origin = ANY (ARRAY['deposit'::text, 'redemption'::text, 'adjustment'::text, 'refund'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_origin_reference_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (origin, reference_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_status_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((status = 'confirmed'::text))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "point_rules_grams_per_point_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK (((grams_per_point >= 1) AND (grams_per_point <= 100000)))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "point_rules_material_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((material = ANY (ARRAY['PET'::text, 'METAL'::text, 'PAPEL'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "point_rules_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (material)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "point_wallets_balance_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((balance >= 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "point_wallets_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "point_wallets_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "profile_badges_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "profile_badges_user_id_badge_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id, badge_id) REFERENCES badge_claims(user_id, badge_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "profile_badges_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_code_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((code ~ '^ECO-[A-F0-9]{32}$'::text))"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_code_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (code)"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id) ON DELETE CASCADE"
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "rateLimit_key_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (key)"
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "rateLimit_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_cost_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((cost >= 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_reward_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (reward_id) REFERENCES rewards(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_status_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((status = ANY (ARRAY['requested'::text, 'fulfilled'::text, 'cancelled'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_user_id_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES \"user\"(id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_user_id_request_id_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (user_id, request_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "rewards_cost_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((cost >= 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "rewards_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "rewards_stock_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((stock >= 0))"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "session_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "session_token_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (token)"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "session_userId_fkey",
+      "kind": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"user\"(id) ON DELETE CASCADE"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_deletion_decision_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((deletion_decision = ANY (ARRAY['resolved'::text, 'declined'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_email_key",
+      "kind": "u",
+      "valid": true,
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_role_check",
+      "kind": "c",
+      "valid": true,
+      "definition": "CHECK ((role = ANY (ARRAY['user'::text, 'admin'::text])))"
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "verification_pkey",
+      "kind": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "indexes": [
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_deposit_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX fair_cycles_deposit_id_key ON demo.fair_cycles USING btree (deposit_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_machine_session_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX fair_cycles_machine_session_id_key ON demo.fair_cycles USING btree (machine_session_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX fair_cycles_pkey ON demo.fair_cycles USING btree (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_cycles",
+      "name": "fair_cycles_request_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX fair_cycles_request_id_key ON demo.fair_cycles USING btree (request_id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "fair_sessions_expiration",
+      "valid": true,
+      "definition": "CREATE INDEX fair_sessions_expiration ON demo.fair_sessions USING btree (expires_at)"
+    },
+    {
+      "scheme": "demo",
+      "table": "fair_sessions",
+      "name": "fair_sessions_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX fair_sessions_pkey ON demo.fair_sessions USING btree (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX operations_pkey ON demo.operations USING btree (id)"
+    },
+    {
+      "scheme": "demo",
+      "table": "operations",
+      "name": "operations_request_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX operations_request_id_key ON demo.operations USING btree (request_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX account_pkey ON public.account USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_providerId_accountId_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX \"account_providerId_accountId_key\" ON public.account USING btree (\"providerId\", \"accountId\")"
+    },
+    {
+      "scheme": "public",
+      "table": "account",
+      "name": "account_user",
+      "valid": true,
+      "definition": "CREATE INDEX account_user ON public.account USING btree (\"userId\")"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "audit_date",
+      "valid": true,
+      "definition": "CREATE INDEX audit_date ON public.audit_log USING btree (created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "audit_log_date_pages",
+      "valid": true,
+      "definition": "CREATE INDEX audit_log_date_pages ON public.audit_log USING btree (created_at DESC, id DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "audit_log",
+      "name": "audit_log_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badge_claims",
+      "name": "badge_claims_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX badge_claims_pkey ON public.badge_claims USING btree (user_id, badge_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "badges",
+      "name": "badges_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX badges_pkey ON public.badges USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificate_settings",
+      "name": "certificate_settings_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX certificate_settings_pkey ON public.certificate_settings USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificate_history",
+      "valid": true,
+      "definition": "CREATE INDEX certificate_history ON public.certificates USING btree (user_id, created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificate_one_active",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX certificate_one_active ON public.certificates USING btree (user_id, edition) WHERE (status = 'active'::text)"
+    },
+    {
+      "scheme": "public",
+      "table": "certificates",
+      "name": "certificates_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX certificates_pkey ON public.certificates USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposit_user_pages",
+      "valid": true,
+      "definition": "CREATE INDEX deposit_user_pages ON public.deposits USING btree (user_id, created_at DESC, id DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_date",
+      "valid": true,
+      "definition": "CREATE INDEX deposits_date ON public.deposits USING btree (created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_machine_id_operation_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX deposits_machine_id_operation_id_key ON public.deposits USING btree (machine_id, operation_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX deposits_pkey ON public.deposits USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_session_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX deposits_session_id_key ON public.deposits USING btree (session_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "deposits",
+      "name": "deposits_user_date",
+      "valid": true,
+      "definition": "CREATE INDEX deposits_user_date ON public.deposits USING btree (user_id, created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "ecopoint_migrations",
+      "name": "ecopoint_migrations_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX ecopoint_migrations_pkey ON public.ecopoint_migrations USING btree (file)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_event_recent",
+      "valid": true,
+      "definition": "CREATE INDEX machine_event_recent ON public.machine_events USING btree (machine_id, created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_events",
+      "name": "machine_events_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX machine_events_pkey ON public.machine_events USING btree (machine_id, event_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_identify_limits",
+      "name": "machine_identify_limits_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX machine_identify_limits_pkey ON public.machine_identify_limits USING btree (machine_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machine_sessions",
+      "name": "machine_sessions_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX machine_sessions_pkey ON public.machine_sessions USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX machines_pkey ON public.machines USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "machines",
+      "name": "machines_token_hash_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX machines_token_hash_key ON public.machines USING btree (token_hash)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "entries_user_date",
+      "valid": true,
+      "definition": "CREATE INDEX entries_user_date ON public.point_entries USING btree (user_id, created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_origin_reference_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX point_entries_origin_reference_id_key ON public.point_entries USING btree (origin, reference_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entries_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX point_entries_pkey ON public.point_entries USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_entries",
+      "name": "point_entry_user_pages",
+      "valid": true,
+      "definition": "CREATE INDEX point_entry_user_pages ON public.point_entries USING btree (user_id, created_at DESC, id DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_rules",
+      "name": "point_rules_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX point_rules_pkey ON public.point_rules USING btree (material)"
+    },
+    {
+      "scheme": "public",
+      "table": "point_wallets",
+      "name": "point_wallets_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX point_wallets_pkey ON public.point_wallets USING btree (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "profile_badges",
+      "name": "profile_badges_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX profile_badges_pkey ON public.profile_badges USING btree (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_code_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX qr_identifier_code_key ON public.qr_identifier USING btree (code)"
+    },
+    {
+      "scheme": "public",
+      "table": "qr_identifier",
+      "name": "qr_identifier_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX qr_identifier_pkey ON public.qr_identifier USING btree (user_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "rateLimit_key_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX \"rateLimit_key_key\" ON public.\"rateLimit\" USING btree (key)"
+    },
+    {
+      "scheme": "public",
+      "table": "rateLimit",
+      "name": "rateLimit_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX \"rateLimit_pkey\" ON public.\"rateLimit\" USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX redemptions_pkey ON public.redemptions USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_user_date",
+      "valid": true,
+      "definition": "CREATE INDEX redemptions_user_date ON public.redemptions USING btree (user_id, created_at DESC)"
+    },
+    {
+      "scheme": "public",
+      "table": "redemptions",
+      "name": "redemptions_user_id_request_id_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX redemptions_user_id_request_id_key ON public.redemptions USING btree (user_id, request_id)"
+    },
+    {
+      "scheme": "public",
+      "table": "rewards",
+      "name": "rewards_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX rewards_pkey ON public.rewards USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "ecopoint_session_user",
+      "valid": true,
+      "definition": "CREATE INDEX ecopoint_session_user ON public.session USING btree (\"userId\")"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "session_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX session_pkey ON public.session USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "session",
+      "name": "session_token_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX session_token_key ON public.session USING btree (token)"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_email_key",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX user_email_key ON public.\"user\" USING btree (email)"
+    },
+    {
+      "scheme": "public",
+      "table": "user",
+      "name": "user_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX user_pkey ON public.\"user\" USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "verification_pkey",
+      "valid": true,
+      "definition": "CREATE UNIQUE INDEX verification_pkey ON public.verification USING btree (id)"
+    },
+    {
+      "scheme": "public",
+      "table": "verification",
+      "name": "verify_identifier",
+      "valid": true,
+      "definition": "CREATE INDEX verify_identifier ON public.verification USING btree (identifier)"
+    }
+  ]
+}

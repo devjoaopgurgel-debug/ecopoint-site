@@ -1,0 +1,14 @@
+.next/
+node_modules/
+.env*
+!.env.example
+.vercel/
+*.tsbuildinfo
+.local/
+ 
+*.bak 
+.runtime/ 
+ACESSOS.txt 
+*.log 
+*.zip
+docs/capturas*/

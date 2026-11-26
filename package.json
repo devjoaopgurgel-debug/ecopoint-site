@@ -1,0 +1,43 @@
+{
+  "name": "ecopoint-site",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "test": "node --env-file-if-exists=.env.local scripts/test.mjs",
+    "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mjs"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
+    "better-auth": "1.7.27",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "latest",
+    "next": "16.4.6",
+    "pdf-lib": "1.17.1",
+    "pg": "^8",
+    "qrcode": "^1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/pg": "^8",
+    "@types/qrcode": "^1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "tsx": "4.23.15",
+    "typescript": "~5.9.3"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "18.7.0-beta.19"
+  }
+}
