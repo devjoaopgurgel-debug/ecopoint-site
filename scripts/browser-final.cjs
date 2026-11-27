@@ -123,7 +123,9 @@ async function main(){
  },{src:qrImage});
 listen(machine,'3D');
  await machine.goto(model);
+ await machine.bringToFront();
  await machine.locator('canvas').first().waitFor();
+ await machine.locator('.loading').waitFor({state:'hidden'});
  await click(machine,'Ocultar controles');
  await machine.waitForTimeout(1500);
  await shot(machine,'14-visualizador-limpo');
@@ -149,7 +151,7 @@ listen(machine,'3D');
  await click(machine,'Recolocar recipiente');
  await click(machine,'Fechar porta traseira');
  await click(machine,'Simular falha');
- await expectText(machine.locator('.cycle-hud'),/Falha simulada/);
+ await expectText(machine.locator('.cycle-hud'),/Travamento simulado/);
  await click(machine,'Resolver falha');
 
  await machine.locator('input[placeholder="ECO-…"]').fill(token);
