@@ -30,13 +30,13 @@ export function demoOperation(action:string,data:unknown){
    const input=z.object({sessionId:z.uuid(),requestId:z.uuid(),material:z.enum(materials)}).strict().parse(data);
    const session=(await tx.execute<{user_id:string;qr_hash:string;fresh:boolean}>(sql`SELECT user_id,qr_hash,expires_at>now() AS fresh FROM demo.fair_sessions WHERE id=${input.sessionId} FOR UPDATE`)).rows[0];
    if(!session)bad('Identificação inválida.',403);
+   if(!session.fresh)bad('Identificação expirada. Leia o QR novamente.',403);
+   await checkQr(tx,session.user_id,session.qr_hash);
    const prior=(await tx.execute<Cycle>(sql`SELECT * FROM demo.fair_cycles WHERE request_id=${input.requestId}`)).rows[0];
    if(prior){
     if(prior.fair_session_id!==input.sessionId||prior.material!==input.material)bad('Identificador de operação já utilizado.',409);
     return result(prior);
    }
-   if(!session.fresh)bad('Identificação expirada. Leia o QR novamente.',403);
-   await checkQr(tx,session.user_id,session.qr_hash);
    if((await tx.execute(sql`SELECT id FROM demo.fair_cycles WHERE fair_session_id=${input.sessionId} AND state='started' AND started_at>now()-interval '20 minutes'`)).rowCount)bad('Já existe um ciclo em andamento.',409);
    await tx.execute(sql`INSERT INTO machines(id,name,kind,location) VALUES(${machine},'Simulador ECOPOINT – Feira','virtual','Ambiente isolado 2AM') ON CONFLICT DO NOTHING`);
    const device=(await tx.execute<{active:boolean;maintenance:boolean;max_weight:number}>(sql`SELECT active,maintenance,max_weight FROM machines WHERE id=${machine} FOR SHARE`)).rows[0];
@@ -51,7 +51,7 @@ export function demoOperation(action:string,data:unknown){
    return result(cycle);
   }
   const input=parse.parse(data);
-  const cycle=(await tx.execute<Cycle & {qr_hash:string}>(sql`SELECT c.*,s.user_id,s.qr_hash,
+  const cycle=(await tx.execute<Cycle & {qr_hash:string;identified_fresh:boolean}>(sql`SELECT c.*,s.user_id,s.qr_hash,s.expires_at>now() AS identified_fresh,
    c.started_at<=now()-interval '20 seconds' AS elapsed,c.started_at>now()-interval '20 minutes' AS fresh
    FROM demo.fair_cycles c JOIN demo.fair_sessions s ON s.id=c.fair_session_id
    WHERE c.id=${input.id} AND c.fair_session_id=${input.sessionId} FOR UPDATE OF c`)).rows[0];
@@ -64,9 +64,10 @@ export function demoOperation(action:string,data:unknown){
    return result(cycle);
   }
   if(action!=='fair-complete')bad('Operação desconhecida.',404);
+  if(!cycle.identified_fresh)bad('Identificação expirada. Leia o QR novamente.',403);
+  await checkQr(tx,cycle.user_id,cycle.qr_hash);
   if(cycle.state==='completed')return result(cycle);
   if(cycle.state!=='started'||!cycle.elapsed||!cycle.fresh)bad('O ciclo ainda não pode ser concluído.',409);
-  await checkQr(tx,cycle.user_id,cycle.qr_hash);
   if(!(await tx.execute(sql`SELECT id FROM machines WHERE id=${machine} AND active AND NOT maintenance FOR UPDATE`)).rowCount)bad('Simulador em manutenção.',409);
   await lockWallet(tx,cycle.user_id);
   const points=pointsFor(cycle.weight,cycle.grams_per_point);

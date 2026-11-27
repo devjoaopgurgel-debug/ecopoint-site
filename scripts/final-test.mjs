@@ -98,6 +98,14 @@ try{
  const cancel={id:pending.id,sessionId:session.sessionId};
  assert.equal((await gateway('fair-cancel',cancel)).state,'cancelled');
  await gateway('fair-complete',cancel,409);
+ const expiring=await gateway('fair-identify',{code:qr});
+ const expiredRequest={sessionId:expiring.sessionId,material:'PAPEL',requestId:randomUUID()};
+ const expired=await gateway('fair-start',expiredRequest);
+ await pool.query("UPDATE demo.fair_sessions SET expires_at=now()-interval '1 second' WHERE id=$1",[expiring.sessionId]);
+ await pool.query("UPDATE demo.fair_cycles SET started_at=now()-interval '25 seconds' WHERE id=$1",[expired.id]);
+ await gateway('fair-start',expiredRequest,403);
+ await gateway('fair-complete',{id:expired.id,sessionId:expiring.sessionId},403);
+ assert.equal((await gateway('fair-cancel',{id:expired.id,sessionId:expiring.sessionId})).state,'cancelled');
  await wait(21000);
  for(const cycle of cycles){
   const input={id:cycle.id,sessionId:cycle.sessionId};
@@ -113,5 +121,5 @@ try{
  await pool.query('UPDATE qr_identifier SET code=$1 WHERE user_id=$2',['ECO-'+randomUUID().replaceAll('-','').toUpperCase(),owner.id]);
  await gateway('fair-identify',{code:qr},404);
  await gateway('fair-start',{sessionId:abandoned.sessionId,requestId:randomUUID(),material:'PAPEL'},403);
- console.log('✓ QR de conta, PET/metal/papel, cancelamento, rotação, repetição concorrente e saldo isolado');
+ console.log('✓ QR de conta, PET/metal/papel, cancelamento, expiração, rotação, repetição concorrente e saldo isolado');
 }finally{await pool.end();}

@@ -17,13 +17,15 @@ Use o projeto atual e crie um **banco PostgreSQL vazio** chamado `ecopoint_onlin
 
 ## Vercel
 
+Os domínios oficiais são `ecopoint2026.vercel.app` e `ecopoint-3d.vercel.app`. A branch `ecopoint-2.0-final` guarda a revisão sem disparar implantações automáticas. Para liberar a revisão, vise explicitamente os dois projetos oficiais da Vercel com o hash conferido. Preserve o projeto secundário `ecopoint-site`. [Configuração Git da Vercel](https://vercel.com/docs/project-configuration/git-configuration)
+
 Configure estas variáveis em **Production**. Use os campos de segredos do painel para URLs do banco, token e senha. Prévia e desenvolvimento devem usar recursos isolados próprios ou manter a integração online desabilitada.
 
 | Projeto | Variável | Valor |
 | --- | --- | --- |
-| `ecopoint-site` | `ECOPOINT_ONLINE_DEMO` | `true` após preparar os dois bancos/papéis. |
-| `ecopoint-site` | `ONLINE_DEMO_DATABASE_URL` | URL pooled de `ecopoint_demo_runtime`, banco `ecopoint_online_demo`, com `sslmode=verify-full`. |
-| `ecopoint-site` | `ONLINE_DEMO_IDENTITY_DATABASE_URL` | URL pooled de `ecopoint_demo_identity`, banco `neondb`, com `sslmode=verify-full`. |
+| `ecopoint-site-ns19` | `ECOPOINT_ONLINE_DEMO` | `true` após preparar os dois bancos/papéis. |
+| `ecopoint-site-ns19` | `ONLINE_DEMO_DATABASE_URL` | URL pooled de `ecopoint_demo_runtime`, banco `ecopoint_online_demo`, com `sslmode=verify-full`. |
+| `ecopoint-site-ns19` | `ONLINE_DEMO_IDENTITY_DATABASE_URL` | URL pooled de `ecopoint_demo_identity`, banco `neondb`, com `sslmode=verify-full`. |
 | Ambos | `DEMO_API_TOKEN` | O mesmo segredo nos dois servidores. Gere ≥32 bytes aleatórios e represente em Base64 URL sem preenchimento. |
 | `ecopoint-3d` | `ECOPOINT_SITE_URL` | `https://ecopoint2026.vercel.app` |
 | `ecopoint-3d` | `ECOPOINT_3D_MEMBERS` | Preserve o valor existente. JSON com a única chave `ecopoint` e a senha atual, de 12 a 128 caracteres. |
