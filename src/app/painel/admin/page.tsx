@@ -62,7 +62,8 @@ async function Users({f,actor}:{f:z.infer<typeof filters>;actor:string}){
 async function OnlineTotals(){
  const [data,w]=await Promise.all([simulationTotals().catch(()=>null),walletIndicators().catch(()=>null)]);
  return <section className="panel"><h2>Máquina virtual · demonstrações online</h2><p>Atividade recebida pelo servidor. Capacidade dos recipientes, alertas e rejeições aparecem no visualizador de cada sessão.</p>
-  {w&&<p>{w.people} participantes · {w.earned} pontos demonstrativos concedidos · {w.spent} utilizados · {w.claims} resgates digitais · {w.badges} selos desbloqueados</p>}
+  {data&&<p>{data.reduce((total,row)=>total+row.operations,0)} operações simuladas · {data.reduce((total,row)=>total+row.grams,0)} g de massa concluída</p>}
+ {w&&<p>{w.people} participantes · {w.earned} pontos demonstrativos concedidos · {w.spent} utilizados · {w.claims} resgates digitais · {w.badges} selos desbloqueados</p>}
  {data===null?<p role="status">Dados demonstrativos temporariamente indisponíveis.</p>:
    <Table columns={['Material','Concluídas','Massa simulada','Pontos simulados','Canceladas','Última atividade']} rows={data.map(x=>[x.material,x.completed,x.grams+' g',x.points,x.cancelled,date(x.last)])}/>}</section>;
 }

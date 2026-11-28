@@ -157,8 +157,8 @@ export async function personalSimulations(subject:string){
  return rows;
 }
 export async function simulationTotals(){
- const {rows}=await connections().store.query<{material:string;completed:number;grams:number;points:number;cancelled:number;last:Date}>(`
-  SELECT material,count(*) FILTER(WHERE state='completed')::int AS completed,
+ const {rows}=await connections().store.query<{material:string;operations:number;completed:number;grams:number;points:number;cancelled:number;last:Date}>(`
+  SELECT material,count(*)::int AS operations,count(*) FILTER(WHERE state='completed')::int AS completed,
    COALESCE(sum(weight) FILTER(WHERE state='completed'),0)::int AS grams,
    COALESCE(sum(simulated_points) FILTER(WHERE state='completed'),0)::int AS points,
    count(*) FILTER(WHERE state='cancelled')::int AS cancelled,max(COALESCE(finished_at,started_at)) AS last
