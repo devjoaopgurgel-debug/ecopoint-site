@@ -1,6 +1,6 @@
-// Run against the isolated Windows fair after starting it with INICIAR_FEIRA.bat.
+// Run against a disposable viewer served on loopback for performance testing.
 const assert=require('node:assert/strict');
-const {readFile,mkdir,writeFile}=require('node:fs/promises');
+const {mkdir,writeFile}=require('node:fs/promises');
 const {join,resolve}=require('node:path');
 const {chromium}=require(process.env.ECOPOINT_PLAYWRIGHT||'../.local/qa/node_modules/playwright-core');
 const origin='http://127.0.0.1:3081';

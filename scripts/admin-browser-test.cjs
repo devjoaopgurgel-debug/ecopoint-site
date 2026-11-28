@@ -22,14 +22,15 @@ async function until(check){
 
 async function main(){
  const config=JSON.parse(await readFile(process.env.ECOPOINT_TEST_FIXTURE,'utf8'));
- const db=new Pool({connectionString:'postgresql://ecopoint_local_owner:'+encodeURIComponent(config.dbPassword)+'@127.0.0.1:55491/ecopoint_2am_demo'});
+ const testDb=new URL(process.env.DATABASE_URL??'postgresql://invalid');
+ if(testDb.hostname!=='127.0.0.1'||!/^\/ecopoint_test_[a-z0-9_]+$/.test(testDb.pathname))throw Error('Use um banco de teste ecopoint_test_* em loopback.');
+ const db=new Pool({connectionString:testDb.href});
  const browser=await chromium.launch({headless:true,executablePath:process.env.ECOPOINT_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  const tag=randomUUID().slice(0,8);
  const context=()=>browser.newContext({extraHTTPHeaders:{'X-Forwarded-For':'127.53.'+parseInt(tag.slice(0,2),16)+'.'+parseInt(tag.slice(2,4),16)}});
  const scalar=async(sql,values=[])=> (await db.query(sql,values)).rows[0];
  try{
-  const marker=await scalar("SELECT to_regclass('public.ecopoint_fair_installation') IS NOT NULL ready");
-  assert.equal(marker.ready,true);
+  assert.equal((await scalar('SELECT current_database() AS name')).name,testDb.pathname.slice(1));
   const visitor=await context(),admin=await context();
   const person={name:'Pessoa Teste Adm '+tag,email:'admin-test-'+tag+'@example.test',password:'Ecopoint-'+tag,accept:true};
   const registration=await local(visitor,'/api/auth/sign-up/email',{...person,confirmPassword:person.password});
