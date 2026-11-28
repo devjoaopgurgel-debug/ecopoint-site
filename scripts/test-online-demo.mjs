@@ -124,6 +124,11 @@ try{
   assert.equal(results[0].state,'completed');assert.equal(results[0].realCredits,0);
   await response(bridge('result?id='+completion.id),404);
  }
+ const online=await import('../src/lib/online-demo.ts');
+ assert.deepEqual(await online.personalSimulations('other'),[]);
+ assert.equal((await online.personalSimulations('sample')).filter(x=>x.state==='completed').length,3);
+ assert.equal((await online.simulationTotals()).reduce((total,row)=>total+row.points,0),8);
+ assert.equal((await run('status',undefined)).mode,'online');
  const cancel=await run('fair-start',{sessionId,requestId:randomUUID(),material:'METAL'});
  assert.equal((await run('fair-cancel',{sessionId,id:cancel.id})).state,'cancelled');
  await run('fair-complete',{sessionId,id:cancel.id},409);

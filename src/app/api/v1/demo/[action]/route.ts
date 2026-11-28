@@ -2,7 +2,8 @@ import {z} from 'zod';
 import {sql} from 'drizzle-orm';
 import {demoDb} from '@/lib/demo-db';
 import {finishDemo,startDemo,materials,secretMatches,OperationError} from '@/lib/operations';
-import {demoOperation} from '@/lib/fair';
+import {demoOperation,validFair} from '@/lib/fair';
+import {db} from '@/lib/db';
 import {onlineDemoEnabled,onlineDemoOperation} from '@/lib/online-demo';
 const authorized=(req:Request)=>{
  const provided=req.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{40,128})$/)?.[1];
@@ -13,6 +14,13 @@ const denied=()=>Response.json({error:'Integração não autorizada.'},{status:4
 const headers={'Cache-Control':'no-store'};
 export async function GET(req:Request,{params}:{params:Promise<{action:string}>}){
  if(!authorized(req))return denied();
+ if((await params).action==='status'){
+  try{
+   if(onlineDemoEnabled) return Response.json(await onlineDemoOperation('status',{}),{headers});
+   await db.transaction(tx=>validFair(tx));
+   return Response.json({mode:'fair'},{headers});
+  }catch(error){return failure(error);}
+ }
  if((await params).action==='user')return Response.json({alias:'visitante-teste',name:'Visitante de teste',origin:'demo'},{headers});
  if((await params).action!=='result')return new Response(null,{status:404});
  const id=z.uuid().safeParse(new URL(req.url).searchParams.get('id'));

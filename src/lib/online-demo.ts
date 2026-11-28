@@ -67,6 +67,13 @@ export async function onlineDemoOperation(action:string,body:unknown){
  const client=await store.connect();
  try{
   await checkStore(client);
+  if(action==='status'){
+   const {rows:[row]}=await identity.query<{ok:boolean}>(`SELECT current_database()='neondb'
+    AND current_user='ecopoint_demo_identity' AND has_function_privilege(current_user,'demo_identity.resolve(text)','EXECUTE')
+    AND has_function_privilege(current_user,'demo_identity.valid(text,text)','EXECUTE') AS ok`);
+   if(!row?.ok)unavailable();
+   return {mode:'online'};
+  }
   if(action==='fair-identify'){
    const {code}=z.object({code:z.string().trim().toUpperCase().regex(/^ECO-[A-F0-9]{32}$/)}).strict().parse(body);
    const {rows:[budget]}=await client.query<{attempts:number}>(`UPDATE online_demo.identify_budget SET
@@ -136,4 +143,24 @@ export async function onlineDemoOperation(action:string,body:unknown){
    return result(cycle);
   }catch(error){await client.query('ROLLBACK');throw error;}
  }finally{client.release();}
+}
+
+type HistoryRow={material:string;weight:number;points:number;state:string;time:Date};
+export async function personalSimulations(subject:string){
+ const {rows}=await connections().store.query<HistoryRow>(`SELECT c.material,c.weight,
+  CASE WHEN c.state='completed' THEN c.simulated_points ELSE 0 END AS points,
+  CASE WHEN c.state='started' AND (s.expires_at<=now() OR c.started_at<=now()-interval '20 minutes') THEN 'expired' ELSE c.state END AS state,
+  COALESCE(c.finished_at,c.started_at) AS time FROM online_demo.cycles c
+  JOIN online_demo.sessions s ON c.session_id=s.id WHERE s.subject=$1
+  ORDER BY time DESC,c.id DESC LIMIT 30`,[subject]);
+ return rows;
+}
+export async function simulationTotals(){
+ const {rows}=await connections().store.query<{material:string;completed:number;grams:number;points:number;cancelled:number;last:Date}>(`
+  SELECT material,count(*) FILTER(WHERE state='completed')::int AS completed,
+   COALESCE(sum(weight) FILTER(WHERE state='completed'),0)::int AS grams,
+   COALESCE(sum(simulated_points) FILTER(WHERE state='completed'),0)::int AS points,
+   count(*) FILTER(WHERE state='cancelled')::int AS cancelled,max(COALESCE(finished_at,started_at)) AS last
+  FROM online_demo.cycles GROUP BY material ORDER BY material`);
+ return rows;
 }

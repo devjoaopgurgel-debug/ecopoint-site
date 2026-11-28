@@ -4,6 +4,7 @@ import {sql} from 'drizzle-orm';
 import {z} from 'zod';
 import {db} from '@/lib/db';
 import {pointsFor} from '@/lib/conversion';
+import {onlineDemoEnabled,simulationTotals} from '@/lib/online-demo';
 import {requireAdmin} from '@/lib/viewer';
 import {materials} from '@/lib/operations';
 import {PageHead,Metric,Empty,date,status,number} from '../ui';
@@ -57,16 +58,22 @@ async function Users({f,actor}:{f:z.infer<typeof filters>;actor:string}){
  {u.id!==actor&&!u.blocked&&<AdminForm operation="role" label={u.role==='admin'?'Tornar usuário':'Conceder acesso administrativo'}><Hidden name="user" value={u.id}/><Hidden name="role" value={u.role==='admin'?'user':'admin'}/><label>Justificativa<input name="reason" required minLength={3}/></label></AdminForm>}{u.deletion_requested_at&&<div><p>Exclusão solicitada em {date(u.deletion_requested_at)} · {u.deletion_decision==='resolved'?'Tratada':u.deletion_decision==='declined'?'Recusada':'Pendente'}</p>
  {!u.deletion_decision&&<AdminForm operation="deletion_decision" label="Registrar decisão"><Hidden name="user" value={u.id}/><label>Resultado<select name="decision"><option value="resolved">Tratada pelo responsável</option><option value="declined">Recusada</option></select></label><label>Justificativa<input name="reason" minLength={3} required/></label></AdminForm>}</div>}<Link href={'/painel/admin?tab=depositos&user='+encodeURIComponent(u.id)}>Consultar histórico · {u.count} depósitos</Link>{u.role==='user'&&<AdminForm operation="block" label={u.blocked?'Desbloquear':'Bloquear'}><Hidden name="user" value={u.id}/><Hidden name="blocked" value={String(!u.blocked)}/></AdminForm>}</div></details>):<Empty>Nenhum usuário encontrado.</Empty>}<Pagination f={{...f,tab:'usuarios'}} more={users.length>pageSize}/></section>;
 }
+async function OnlineTotals(){
+ const data=await simulationTotals().catch(()=>null);
+ return <section className="panel"><h2>Máquina virtual · demonstrações online</h2><p>Atividade recebida pelo servidor. Capacidade dos recipientes, alertas e rejeições aparecem no visualizador de cada sessão.</p>
+  {data===null?<p role="status">Dados demonstrativos temporariamente indisponíveis.</p>:
+   <Table columns={['Material','Concluídas','Massa simulada','Pontos simulados','Canceladas','Última atividade']} rows={data.map(x=>[x.material,x.completed,x.grams+' g',x.points,x.cancelled,date(x.last)])}/>}</section>;
+}
 async function Deposits({f}:{f:z.infer<typeof filters>}){
  const data=(await db.execute<{id:string;user_name:string;machine_name:string;material:string;weight:number;points:number;created_at:Date;status:string;origin:string;review_reason:string|null}>(sql`
   SELECT d.*,u.name user_name,m.name machine_name FROM deposits d JOIN "user" u ON u.id=d.user_id JOIN machines m ON m.id=d.machine_id WHERE true
   ${f.material?sql`AND d.material=${f.material}`:sql``} ${f.status?sql`AND d.status=${f.status}`:sql``} ${f.machine?sql`AND d.machine_id=${f.machine}`:sql``} ${f.user?sql`AND d.user_id=${f.user}`:sql``}
   ${dateWhere(sql`d.created_at`,f)}
   ORDER BY d.created_at DESC,d.id DESC LIMIT ${pageSize+1} OFFSET ${(f.page-1)*pageSize}`)).rows;
- const demo=(await db.execute<{id:string;material:string;status:string;simulated_grams:number|null;created_at:Date}>(sql`SELECT * FROM demo.operations ORDER BY created_at DESC LIMIT 40`)).rows;
+ const demo=onlineDemoEnabled?[]:(await db.execute<{id:string;material:string;status:string;simulated_grams:number|null;created_at:Date}>(sql`SELECT * FROM demo.operations ORDER BY created_at DESC LIMIT 40`)).rows;
  return <><section className="panel"><h2>Depósitos vinculados a contas</h2><form className="filters"><Hidden name="tab" value="depositos"/><Hidden name="machine" value={f.machine??''}/><Hidden name="user" value={f.user??''}/><DateInputs f={f}/><label>Material<select name="material" defaultValue={f.material??''}><option value="">Todos</option>{materials.map(x=><option key={x}>{x}</option>)}</select></label><label>Status<select name="status" defaultValue={f.status??''}><option value="">Todos</option><option value="confirmed">Confirmado</option><option value="review">Aguardando revisão</option><option value="rejected">Rejeitado</option><option value="cancelled">Cancelado</option></select></label><button>Filtrar</button></form><Table columns={['Usuário','Máquina','Material','Peso','Pontos','Origem','Status','Data','Operação']} rows={data.slice(0,pageSize).map(x=>[x.user_name,x.machine_name,x.material,x.weight+' g',x.points,status(x.origin),status(x.status),date(x.created_at),<details className="row-detail"><summary>Detalhes</summary><small className="code">{x.id}</small>{x.review_reason&&<p>{x.review_reason}</p>}
  {x.status==='review'&&<AdminForm operation="review_deposit" label="Registrar revisão"><Hidden name="id" value={x.id}/><label>Decisão<select name="decision"><option value="confirmed">Aprovar</option><option value="rejected">Rejeitar</option><option value="cancelled">Cancelar</option></select></label><label>Justificativa<input name="reason" required minLength={3}/></label></AdminForm>}</details>])}/><Pagination f={{...f,tab:'depositos'}} more={data.length>pageSize}/></section>
- <section className="panel"><h2>Eventos do simulador</h2><p>Operações demonstrativas. Créditos reais: zero.</p><Table columns={['Material','Peso simulado','Estado','Data','Operação']} rows={demo.map(x=>[x.material,x.simulated_grams??'—',x.status==='started'?'Iniciada':'Concluída',date(x.created_at),x.id])}/></section></>;
+ {onlineDemoEnabled?<OnlineTotals/>:<section className="panel"><h2>Eventos do simulador</h2><p>Operações demonstrativas. Créditos reais: zero.</p><Table columns={['Material','Peso simulado','Estado','Data','Operação']} rows={demo.map(x=>[x.material,x.simulated_grams??'—',x.status==='started'?'Iniciada':'Concluída',date(x.created_at),x.id])}/></section>}</>;
 }
 async function Points({f}:{f:z.infer<typeof filters>}){
  const [rules,users,entries]=await Promise.all([

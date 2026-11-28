@@ -43,7 +43,7 @@ async function prepare(page,material,scenario='standard',teaching=false){
  await click(page,'Demonstrar');
  await page.getByLabel('Material da demonstração').selectOption(material);
  await page.getByLabel('Amostra virtual').selectOption(scenario);
- await page.getByRole('checkbox',{name:'Modo didático sem registro'}).setChecked(teaching);
+ await page.getByLabel('Modo da demonstração').selectOption(teaching?'teaching':'linked');
  return button(page,'Iniciar ciclo');
 }
 async function frames(page){
@@ -233,7 +233,7 @@ async function main(){
   await viewer.getByText(/Demonstração didática concluída/).waitFor();
   await click(viewer,'Restaurar');
  }
- const full=await prepare(viewer,'Plástico');
+ const full=await prepare(viewer,'Plástico','standard',true);
  assert.equal(await full.isDisabled(),true);
  await viewer.getByLabel('Material da demonstração').selectOption('Metal');
  assert.equal(await full.isEnabled(),true);
