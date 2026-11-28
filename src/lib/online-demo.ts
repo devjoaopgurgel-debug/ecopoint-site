@@ -54,8 +54,9 @@ async function identification(client:pg.PoolClient,pool:pg.Pool,id:string){
  if(!match?.valid)throw new OperationError('Identificação revogada. Leia o QR novamente.',403);
 }
 function result(cycle:Cycle){
+ const points=cycle.state==='cancelled'?0:cycle.simulated_points;
  return {id:cycle.id,state:cycle.state,status:cycle.state,material:cycle.material,
-  weight:cycle.weight,simulated_grams:cycle.weight,points:cycle.simulated_points,simulated_points:cycle.simulated_points,
+  weight:cycle.weight,simulated_grams:cycle.weight,points,simulated_points:points,
   origin:'demo',scope:'online',realCredits:0};
 }
 function cycleFor(cycle:Cycle|undefined,session:string|null){

@@ -104,6 +104,13 @@ try{
  await response(real.POST(new Request(siteURL+'/api/v1/machine/deposit',{method:'POST',headers:{Authorization:'Bearer '+token}}),
   {params:Promise.resolve({action:'deposit'})}),401);
  for(const code of [qr(),unverified,blocked])await run('fair-identify',{code},404);
+ // Only the disposable cluster's receiving role is taken offline. Restore it before testing the next operation.
+ await demo.query('ALTER ROLE ecopoint_demo_runtime NOLOGIN');
+ try{
+  await demo.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename='ecopoint_demo_runtime' AND datname=current_database()");
+  await run('status',undefined,503);
+ }finally{await demo.query('ALTER ROLE ecopoint_demo_runtime LOGIN');}
+ assert.equal((await run('status',undefined)).mode,'online');
  const identified=await run('fair-identify',{code:active.toLowerCase()});
  assert.deepEqual(Object.keys(identified).sort(),['expiresAt','firstName','scope','sessionId']);
  assert.equal(identified.firstName,'Conta ECOPOINT');assert.equal(identified.scope,'online');
@@ -130,7 +137,8 @@ try{
  assert.equal((await online.simulationTotals()).reduce((total,row)=>total+row.points,0),8);
  assert.equal((await run('status',undefined)).mode,'online');
  const cancel=await run('fair-start',{sessionId,requestId:randomUUID(),material:'METAL'});
- assert.equal((await run('fair-cancel',{sessionId,id:cancel.id})).state,'cancelled');
+ const cancelled=await run('fair-cancel',{sessionId,id:cancel.id});
+ assert.equal(cancelled.state,'cancelled');assert.equal(cancelled.points,0);assert.equal(cancelled.simulated_points,0);
  await run('fair-complete',{sessionId,id:cancel.id},409);
  const revoke=await run('fair-start',{sessionId,requestId:randomUUID(),material:'PET'});
  await live.query("UPDATE public.qr_identifier SET code=$1 WHERE user_id='sample'",[qr()]);

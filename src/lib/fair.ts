@@ -85,6 +85,6 @@ async function checkQr(tx:Tx,user:string,hash:string){
  if(!current||secretHash(current.code)!==hash)bad('Identificação revogada. Leia o QR novamente.',403);
 }
 function result(cycle:Cycle){
- return {id:cycle.id,material:cycle.material,weight:cycle.weight,points:pointsFor(cycle.weight,cycle.grams_per_point),
+ return {id:cycle.id,material:cycle.material,weight:cycle.weight,points:cycle.state==='cancelled'?0:pointsFor(cycle.weight,cycle.grams_per_point),
   state:cycle.state,depositId:cycle.deposit_id,origin:'demo',realCredits:0};
 }

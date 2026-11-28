@@ -140,7 +140,18 @@ try{
   step='ciclo '+material;
   await click(viewer,'Demonstrar');
   await viewer.getByLabel('Material da demonstração').selectOption(material);
+  if(material==='Metal'){
+   await viewer.route('**/api/demo/fair-complete',async route=>{
+    const completed=await route.fetch();
+    assert.equal(completed.status(),200);
+    await route.abort('connectionreset');
+   },{times:1});
+  }
   await click(viewer,'Iniciar ciclo');
+  if(material==='Metal'){
+   await viewer.getByRole('button',{name:'Conferir ciclo anterior'}).waitFor({timeout:90000});
+   await viewer.reload();
+  }
   if(material==='Plástico'){
    for(const [label,name] of [['Estabilização da leitura','pesagem'],['Compactação','prensa'],['Direcionamento','calha']]){
     await viewer.locator('.cycle-hud strong').filter({hasText:label}).waitFor({timeout:70000});
@@ -148,6 +159,11 @@ try{
    }
   }
   await viewer.getByText('Simulação online registrada · +'+expected+(expected===1?' ponto simulado':' pontos simulados'),{exact:false}).waitFor({timeout:70000});
+  await viewer.getByText('Operação registrada',{exact:true}).waitFor();
+  if(material==='Metal'){
+   await click(viewer,'Recursos');await viewer.getByPlaceholder('ECO-…').fill(code);await click(viewer,'OK');
+   await viewer.getByText('Usuário identificado: Conta ECOPOINT',{exact:true}).waitFor();
+  }
   console.log('Chrome · '+material+' registrado com '+expected+' pontos simulados.');
  }
  await viewer.screenshot({path:join(dir,'18-pontuacao-integracao-isolada.png')});
