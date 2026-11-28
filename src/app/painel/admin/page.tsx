@@ -1,3 +1,4 @@
+import {walletIndicators} from '@/lib/demo-wallet';
 import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
 import {sql} from 'drizzle-orm';
@@ -59,9 +60,10 @@ async function Users({f,actor}:{f:z.infer<typeof filters>;actor:string}){
  {!u.deletion_decision&&<AdminForm operation="deletion_decision" label="Registrar decisão"><Hidden name="user" value={u.id}/><label>Resultado<select name="decision"><option value="resolved">Tratada pelo responsável</option><option value="declined">Recusada</option></select></label><label>Justificativa<input name="reason" minLength={3} required/></label></AdminForm>}</div>}<Link href={'/painel/admin?tab=depositos&user='+encodeURIComponent(u.id)}>Consultar histórico · {u.count} depósitos</Link>{u.role==='user'&&<AdminForm operation="block" label={u.blocked?'Desbloquear':'Bloquear'}><Hidden name="user" value={u.id}/><Hidden name="blocked" value={String(!u.blocked)}/></AdminForm>}</div></details>):<Empty>Nenhum usuário encontrado.</Empty>}<Pagination f={{...f,tab:'usuarios'}} more={users.length>pageSize}/></section>;
 }
 async function OnlineTotals(){
- const data=await simulationTotals().catch(()=>null);
+ const [data,w]=await Promise.all([simulationTotals().catch(()=>null),walletIndicators().catch(()=>null)]);
  return <section className="panel"><h2>Máquina virtual · demonstrações online</h2><p>Atividade recebida pelo servidor. Capacidade dos recipientes, alertas e rejeições aparecem no visualizador de cada sessão.</p>
-  {data===null?<p role="status">Dados demonstrativos temporariamente indisponíveis.</p>:
+  {w&&<p>{w.people} participantes · {w.earned} pontos demonstrativos concedidos · {w.spent} utilizados · {w.claims} resgates digitais · {w.badges} selos desbloqueados</p>}
+ {data===null?<p role="status">Dados demonstrativos temporariamente indisponíveis.</p>:
    <Table columns={['Material','Concluídas','Massa simulada','Pontos simulados','Canceladas','Última atividade']} rows={data.map(x=>[x.material,x.completed,x.grams+' g',x.points,x.cancelled,date(x.last)])}/>}</section>;
 }
 async function Deposits({f}:{f:z.infer<typeof filters>}){

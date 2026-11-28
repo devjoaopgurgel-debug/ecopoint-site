@@ -3,7 +3,7 @@
 import {useRouter} from 'next/navigation';
 import {useCallback,useEffect,useRef,useTransition} from 'react';
 
-export function RefreshSimulations(){
+export function RefreshSimulations({history=true}:{history?:boolean}={}){
  const router=useRouter();
  const [pending,startTransition]=useTransition();
  const lastRefresh=useRef(0);
@@ -20,10 +20,10 @@ export function RefreshSimulations(){
   };
   const onRestore=(event:PageTransitionEvent)=>{if(event.persisted)onReturn();};
   // Two visible windows can share the screen without producing a focus event.
-  const timer=window.setInterval(()=>{
+  const timer=history?window.setInterval(()=>{
    const now=Date.now();
    if(document.visibilityState==='visible'&&now-activeSince<180_000&&now-lastRefresh.current>=15_000)refresh();
-  },15_000);
+  },15_000):undefined;
   window.addEventListener('focus',onReturn);
   window.addEventListener('pageshow',onRestore);
   document.addEventListener('visibilitychange',onReturn);
@@ -33,9 +33,9 @@ export function RefreshSimulations(){
    window.removeEventListener('pageshow',onRestore);
    document.removeEventListener('visibilitychange',onReturn);
   };
- },[refresh]);
+ },[refresh,history]);
 
  return <button className="secondary" type="button" disabled={pending} onClick={refresh}>
-  {pending?'Atualizando…':'Atualizar simulações'}
+  {pending?'Atualizando…':(history?'Atualizar simulações':'Atualizar carteira')}
  </button>;
 }

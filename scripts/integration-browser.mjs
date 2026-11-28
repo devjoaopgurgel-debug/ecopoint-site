@@ -55,6 +55,7 @@ try{
   await main.query(await readFile(join(site,'migrations',file),'utf8'));
  }
  await demo.query(await readFile(join(site,'infra/online-demo/storage.sql'),'utf8'));
+ await demo.query(await readFile(join(site,'infra/online-demo/002_wallet.sql'),'utf8'));
  await main.query(await readFile(join(site,'infra/online-demo/identity.sql'),'utf8'));
  await maintenance.query('ALTER ROLE ecopoint_demo_runtime LOGIN PASSWORD '+maintenance.escapeLiteral(runtime));
  await maintenance.query('ALTER ROLE ecopoint_demo_identity LOGIN PASSWORD '+maintenance.escapeLiteral(identity));
@@ -176,6 +177,16 @@ try{
   console.log('Chrome · '+material+' registrado com '+expected+' pontos simulados.');
  }
  await viewer.screenshot({path:join(dir,'18-pontuacao-integracao-isolada.png')});
+ step='carteira e resgate digitais';
+ const wallet=page.locator('#carteira-virtual');
+ await page.goto(a+'/painel');await wallet.getByText('8 pts',{exact:true}).waitFor();
+ await page.goto(a+'/painel/perfil');await wallet.getByText('Primeira garrafa PET',{exact:true}).waitFor();
+ await page.goto(a+'/painel/recompensas');await wallet.getByRole('article').first().getByRole('button',{name:'Resgatar cartão'}).click();
+ await page.getByRole('dialog',{name:'Confirmar resgate'}).getByRole('button',{name:'Confirmar resgate'}).click();
+ await wallet.getByText('Resgate confirmado',{exact:true}).waitFor();
+ await page.goto(a+'/painel/pontos');await wallet.getByText('-5 pts',{exact:true}).waitFor();
+ await wallet.getByText('3 pts',{exact:true}).waitFor();
+ console.log('Navegador · painel, perfil, resgate confirmado e débito demonstrativo de cinco pontos verificados.');
  step='comparação da carteira e extrato';
  assert.deepEqual(await snapshot(),before);
  step='conferência dos três registros separados';

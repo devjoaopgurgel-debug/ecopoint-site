@@ -1,3 +1,4 @@
+import {DemoSection} from './demo-section';
 import Link from 'next/link';
 import {onlineDemoEnabled} from '@/lib/online-demo';
 import {QrCode} from 'lucide-react';
@@ -18,9 +19,9 @@ export default async function Dashboard(){
   db.execute<{certs:string;badges:string}>(sql`SELECT (SELECT count(*) FROM certificates WHERE user_id=${user.id} AND status='active') certs,(SELECT count(*) FROM badge_claims WHERE user_id=${user.id}) badges`)
  ]);
  const t=totals.rows[0],max=Math.max(1,...byMaterial.rows.map(row=>Number(row.weight)));
- return <><PageHead title={'Olá, '+user.name.split(' ')[0]} description="Acompanhe seu saldo e a atividade de reciclagem."/><div className="dashboard-overview">
+ return <><PageHead title={'Olá, '+user.name.split(' ')[0]} description="Acompanhe seu saldo e a atividade de reciclagem."/><DemoSection user={user} section="painel"/><div className="dashboard-overview">
    <section className="balance-block" aria-label="Resumo">
-    <span>Saldo de pontos</span><strong>{number(t.balance)} <small>pts</small></strong>
+    <span>Saldo de pontos reais</span><strong>{number(t.balance)} <small>pts</small></strong>
     <dl><div><dt>Pontos recebidos</dt><dd>{number(t.earned)} pts</dd></div><div><dt>Peso confirmado</dt><dd>{number(Number(t.weight)/1000)} kg</dd></div><div><dt>Depósitos</dt><dd>{number(t.count)}</dd></div></dl>
    </section>
    <section className="qr-shortcut"><QrCode size={25} aria-hidden/><h2>Seu QR Code</h2><p>Use o código para se identificar na máquina.</p><div><Link className="button" href="/painel/qr">Abrir meu QR Code</Link></div></section>

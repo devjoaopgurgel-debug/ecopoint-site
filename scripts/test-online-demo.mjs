@@ -56,6 +56,7 @@ try{
  await live.query(await fixture('migrations/001_core.sql'));
 
  await demo.query(await fixture('infra/online-demo/storage.sql'));
+ await demo.query(await fixture('infra/online-demo/002_wallet.sql'));
  await live.query(await fixture('infra/online-demo/identity.sql'));
  await manager.query('ALTER ROLE ecopoint_demo_identity LOGIN PASSWORD '+manager.escapeLiteral(identityPassword));
  await manager.query('ALTER ROLE ecopoint_demo_runtime LOGIN PASSWORD '+manager.escapeLiteral(runtimePassword));
@@ -136,6 +137,24 @@ try{
  assert.equal((await online.personalSimulations('sample')).filter(x=>x.state==='completed').length,3);
  assert.equal((await online.simulationTotals()).reduce((total,row)=>total+row.points,0),8);
  assert.equal((await run('status',undefined)).mode,'online');
+ const {demoWallet,claimDemoReward}=await import('../src/lib/demo-wallet.ts');
+ const wallet=await demoWallet('sample');
+ assert.deepEqual([wallet.balance,Number(wallet.earned),Number(wallet.grams),wallet.cycles,wallet.badges.find(b=>b.code==='reciclador').value].map(Number),[8,8,77,3,3]);
+ assert.equal(wallet.badges.filter(b=>Number(b.value)>=b.goal).length,5);
+ assert.equal((await demoWallet('other')).balance,0);
+ await assert.rejects(claimDemoReward('other','guardiao'),{status:409});
+ const claims=await Promise.all([claimDemoReward('sample','guardiao'),claimDemoReward('sample','guardiao')]);
+ assert.equal(claims[0].id,claims[1].id);
+ const afterClaim=await demoWallet('sample');assert.equal(afterClaim.balance,3);assert.equal(afterClaim.ledger.filter(e=>e.amount<0).length,1);
+ await assert.rejects(claimDemoReward('sample','embaixador'),{status:409});
+ // Import from the pre-wallet schema, using only identities selected by the migration.
+ const previousSession=(await demo.query("INSERT INTO online_demo.sessions(subject,qr_hash) VALUES ('legacy',repeat('a',64)) RETURNING id")).rows[0].id;
+ await demo.query(`INSERT INTO online_demo.cycles(request_id,session_id,material,weight,simulated_points,state,finished_at)
+ SELECT gen_random_uuid(),$1,'PET',38,3,state,CASE WHEN state='started' THEN NULL ELSE now() END FROM unnest(ARRAY['completed','cancelled','started']) AS state`,[previousSession]);
+ const backfill=await fixture('infra/online-demo/backfill.sql');assert.equal((await demo.query(backfill,[[]])).rowCount,0);
+ assert.equal((await demo.query(backfill,[['legacy']])).rowCount,1);assert.equal((await demo.query(backfill,[['legacy']])).rowCount,0);
+ assert.equal((await demoWallet('legacy')).balance,3);
+ console.log('Carteira: créditos anteriores e novos, isolamento, selos, concorrência e débito único aprovados.');
  const cancel=await run('fair-start',{sessionId,requestId:randomUUID(),material:'METAL'});
  const cancelled=await run('fair-cancel',{sessionId,id:cancel.id});
  assert.equal(cancelled.state,'cancelled');assert.equal(cancelled.points,0);assert.equal(cancelled.simulated_points,0);

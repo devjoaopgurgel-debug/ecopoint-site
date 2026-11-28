@@ -146,9 +146,9 @@ export async function onlineDemoOperation(action:string,body:unknown){
  }finally{client.release();}
 }
 
-type HistoryRow={material:string;weight:number;points:number;state:string;time:Date};
+type HistoryRow={id:string;material:string;weight:number;points:number;state:string;time:Date};
 export async function personalSimulations(subject:string){
- const {rows}=await connections().store.query<HistoryRow>(`SELECT c.material,c.weight,
+ const {rows}=await connections().store.query<HistoryRow>(`SELECT c.id,c.material,c.weight,
   CASE WHEN c.state='completed' THEN c.simulated_points ELSE 0 END AS points,
   CASE WHEN c.state='started' AND (s.expires_at<=now() OR c.started_at<=now()-interval '20 minutes') THEN 'expired' ELSE c.state END AS state,
   COALESCE(c.finished_at,c.started_at) AS time FROM online_demo.cycles c
@@ -165,3 +165,5 @@ export async function simulationTotals(){
   FROM online_demo.cycles GROUP BY material ORDER BY material`);
  return rows;
 }
+
+export const demoStore=()=>connections().store;
