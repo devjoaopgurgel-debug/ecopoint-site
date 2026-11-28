@@ -21,7 +21,7 @@ async function until(check){
 }
 
 async function main(){
- const config=JSON.parse(await readFile('.local/2am-demo/config.json','utf8'));
+ const config=JSON.parse(await readFile(process.env.ECOPOINT_TEST_FIXTURE,'utf8'));
  const db=new Pool({connectionString:'postgresql://ecopoint_local_owner:'+encodeURIComponent(config.dbPassword)+'@127.0.0.1:55491/ecopoint_2am_demo'});
  const browser=await chromium.launch({headless:true,executablePath:process.env.ECOPOINT_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  const tag=randomUUID().slice(0,8);

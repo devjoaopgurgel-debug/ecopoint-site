@@ -2,8 +2,6 @@ import {z} from 'zod';
 import {sql} from 'drizzle-orm';
 import {demoDb} from '@/lib/demo-db';
 import {finishDemo,startDemo,materials,secretMatches,OperationError} from '@/lib/operations';
-import {demoOperation,validFair} from '@/lib/fair';
-import {db} from '@/lib/db';
 import {onlineDemoEnabled,onlineDemoOperation} from '@/lib/online-demo';
 const authorized=(req:Request)=>{
  const provided=req.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{40,128})$/)?.[1];
@@ -17,8 +15,7 @@ export async function GET(req:Request,{params}:{params:Promise<{action:string}>}
  if((await params).action==='status'){
   try{
    if(onlineDemoEnabled) return Response.json(await onlineDemoOperation('status',{}),{headers});
-   await db.transaction(tx=>validFair(tx));
-   return Response.json({mode:'fair'},{headers});
+   return Response.json({error:'Integração online indisponível.'},{status:503,headers});
   }catch(error){return failure(error);}
  }
  if((await params).action==='user')return Response.json({alias:'visitante-teste',name:'Visitante de teste',origin:'demo'},{headers});
@@ -54,7 +51,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
   const {action}=await params;
   if(onlineDemoEnabled&&['fair-identify','fair-start','fair-complete','fair-cancel','start','complete'].includes(action))
    return Response.json(await onlineDemoOperation(action,data),{headers});
-  if(['fair-identify','fair-start','fair-complete','fair-cancel'].includes(action))return Response.json(await demoOperation(action,data),{headers});
+  if(['fair-identify','fair-start','fair-complete','fair-cancel'].includes(action))return Response.json({error:'Integração online indisponível.'},{status:503,headers});
   if(action==='start'){const x=z.object({requestId:z.uuid(),material:z.enum(materials)}).strict().parse(data);return Response.json(await startDemo(x.material,x.requestId),{headers});}
   if(action==='complete')return Response.json(await finishDemo(z.object({id:z.uuid()}).strict().parse(data).id),{headers});
   return new Response(null,{status:404});

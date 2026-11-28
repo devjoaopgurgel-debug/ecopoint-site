@@ -27,10 +27,6 @@ O código também aceita Brevo em plano gratuito, condicionado à ativação da 
 
 [Limite do domínio de testes do Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) · [Plano gratuito Brevo](https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans) · [Autenticação de remetente no Brevo](https://help.brevo.com/hc/en-us/articles/16045394674066-Troubleshooting-Domain-authentication)
 
-## Feira em Windows x64
+## Feira online
 
-Em um computador com acesso à internet, extraia e mantenha as pastas `ECOPOINT_SITE` e `ECOPOINT_3D_PRIVADO` lado a lado. Execute `ECOPOINT_SITE\INICIAR_ECOPOINT_SITE.bat --preparar` para preparar as dependências e o Node portátil. Para transportar uma instalação limpa, copie os dois projetos com seus `node_modules` e a pasta `.runtime`. Deixe os `.env.local`, arquivos de acesso e a pasta `.local` de fora da cópia. Quando executar o iniciador no notebook compatível preparado, ele cria a base e os acessos fictícios locais, então abre o site em `http://127.0.0.1:3080`. O visualizador em `http://127.0.0.1:3081` usa o login `ecopoint` e a senha local exibida no arquivo de acessos.
-
-Ensaie a abertura com rede desconectada no notebook de destino antes do evento. No teste de QR, permita o uso da câmera para o visualizador ou use o código manual. O arquivo de recuperação de senha da feira é local. Feche o iniciador ao terminar. Para diagnosticar portas ocupadas, verifique instâncias anteriores do próprio ECOPOINT antes de tentar novamente. O banco demonstrativo local é separado da Neon.
-
-O backup de código é gerado dos commits verificados. Para preparar novamente a execução offline, instale as dependências antes da feira. A cópia de transferência preparada precisa das dependências instaladas, do Node portátil e do build `simulator/dist`.
+Abra o site e a máquina pelos domínios oficiais. Em Meu QR, copie o código. Na máquina, abra Demonstrar, identifique a conta e selecione o material. Após o recibo, confira Histórico → Simulações ECOPOINT.

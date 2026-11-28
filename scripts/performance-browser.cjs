@@ -5,11 +5,12 @@ const {join,resolve}=require('node:path');
 const {chromium}=require(process.env.ECOPOINT_PLAYWRIGHT||'../.local/qa/node_modules/playwright-core');
 const origin='http://127.0.0.1:3081';
 async function run(){
- const config=JSON.parse(await readFile(resolve('.local/2am-demo/config.json'),'utf8'));
+ const password=process.env.ECOPOINT_TEST_VIEWER_PASSWORD;
+ assert.ok(password,'Informe a senha do visualizador de testes local.');
  const browser=await chromium.launch({headless:true,executablePath:process.env.ECOPOINT_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking']});
  try{
-  const ctx=await browser.newContext({viewport:{width:1366,height:768},httpCredentials:{origin,username:'ecopoint',password:config.members.ecopoint}});
+  const ctx=await browser.newContext({viewport:{width:1366,height:768},httpCredentials:{origin,username:'ecopoint',password:password}});
   await ctx.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   await ctx.addInitScript(()=>{
    // Count allocations without retaining strong references to WebGL objects.
@@ -43,7 +44,7 @@ async function run(){
   for(const material of ['Plástico','Metal','Papel','Plástico','Metal','Papel']){
    await btn('Demonstrar').click();await page.getByLabel('Modo da demonstração').selectOption('teaching');
    await page.getByLabel('Material da demonstração').selectOption(material);
-   const before=await metrics();await page.evaluate(()=>window.fairMetrics.begin());await btn('Iniciar ciclo').click();
+   const before=await metrics();await page.evaluate(()=>window.fairMetrics.begin());await btn('Demonstrar').click();
    await page.locator('.cycle-hud strong').filter({hasText:'Tara'}).waitFor();
    await page.getByText(/Demonstração didática concluída/).first().waitFor({timeout:100000});
    const after=await metrics(),sample=await page.evaluate(()=>window.fairMetrics.end());

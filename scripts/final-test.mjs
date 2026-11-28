@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import pg from 'pg';
 const site='http://127.0.0.1:3080';
-const model='http://127.0.0.1:3081';
 const url=new URL(process.env.DATABASE_URL??'postgresql://invalid');
-if(url.hostname!=='127.0.0.1'||url.port!=='55491'||url.pathname!=='/ecopoint_2am_demo'||process.env.ECOPOINT_LOCAL_DEMO!=='true')throw new Error('Este teste exige a instalação isolada de feira.');
+if(url.hostname!=='127.0.0.1'||!/^\/ecopoint_test_[a-z0-9_]+$/.test(url.pathname))throw new Error('Este teste exige a base PostgreSQL descartável ecopoint_test_* em loopback.');
 const pool=new pg.Pool({connectionString:url.href});
-const members=JSON.parse(process.env.ECOPOINT_3D_MEMBERS??'{}');
-const auth='Basic '+Buffer.from('ecopoint:'+members.ecopoint).toString('base64');
 const tag=randomUUID().slice(0,8),password='Ecopoint-local-'+tag;
 const ip='127.40.'+parseInt(tag.slice(0,2),16)+'.'+parseInt(tag.slice(2,4),16);
 const fetcher=(base,path,{body,cookie,authorization,origin=base}={})=>fetch(base+path,{
@@ -21,7 +17,6 @@ async function expectResponse(response,code){
  assert.equal(response.status,code,await response.clone().text());return response;
 }
 const post=(path,body,cookie,origin)=>fetcher(site,path,{body,cookie,origin});
-const gateway=(path,body,code=200)=>fetcher(model,'/api/demo/'+path,{body,authorization:auth}).then(r=>expectResponse(r,code)).then(r=>r.json());
 const query=async(text,params)=> (await pool.query(text,params)).rows;
 async function signup(name,slot){
  const r=await expectResponse(await post('/api/auth/sign-up/email',{name,email:slot+'-'+tag+'@example.test',password,confirmPassword:password,accept:true}),200);
@@ -51,7 +46,6 @@ try{
  assert.match(pdf.headers.get('cache-control'),/no-store/);
  const longPdf=Buffer.from(await pdf.arrayBuffer());
  assert.equal(longPdf.subarray(0,5).toString(),'%PDF-');
- await writeFile('.local/2am-demo/certificado-longo-teste.pdf',longPdf);
  await expectResponse(await fetcher(site,pdfPath,{cookie:stranger.cookie}),404);
  await expectResponse(await fetcher(site,'/api/certificados/'+first.id,{cookie:owner.cookie}),404);
  const all=await query('SELECT id FROM badges WHERE active');
@@ -75,51 +69,4 @@ try{
   assert.equal((await query('SELECT count(*)::int n FROM machine_events WHERE event_id=$1',[alert.eventId]))[0].n,1);
   console.log('✓ Contato e falha do equipamento autenticados e idempotentes');
  }
- const qrPage=await expectResponse(await fetcher(site,'/painel/qr',{cookie:owner.cookie}),200);
- const qr=(await qrPage.text()).match(/ECO-[A-F0-9]{32}/)?.[0];
- assert.ok(qr);
- await expectResponse(await fetcher(model,'/api/demo/fair-identify',{body:{code:qr}}),401);
- await expectResponse(await post('/api/v1/demo/fair-identify',{code:qr},owner.cookie),401);
- const cases=[['PET',38],['METAL',24],['PAPEL',15]];
- const cycles=[];
- for(const [material,weight] of cases){
-  const session=await gateway('fair-identify',{code:qr});
-  const requestId=randomUUID();
-  const cycle=await gateway('fair-start',{sessionId:session.sessionId,material,requestId});
-  assert.equal((await gateway('fair-start',{sessionId:session.sessionId,material,requestId})).id,cycle.id);
-  const rate=(await query('SELECT grams_per_point FROM point_rules WHERE material=$1',[material]))[0].grams_per_point;
-  assert.equal(cycle.weight,weight);
-  assert.equal(cycle.points,Math.floor(weight/rate));
-  cycles.push({sessionId:session.sessionId,id:cycle.id,points:cycle.points});
- }
- await gateway('fair-complete',{id:cycles[0].id,sessionId:cycles[0].sessionId},409);
- const session=await gateway('fair-identify',{code:qr});
- const pending=await gateway('fair-start',{sessionId:session.sessionId,material:'PET',requestId:randomUUID()});
- const cancel={id:pending.id,sessionId:session.sessionId};
- assert.equal((await gateway('fair-cancel',cancel)).state,'cancelled');
- await gateway('fair-complete',cancel,409);
- const expiring=await gateway('fair-identify',{code:qr});
- const expiredRequest={sessionId:expiring.sessionId,material:'PAPEL',requestId:randomUUID()};
- const expired=await gateway('fair-start',expiredRequest);
- await pool.query("UPDATE demo.fair_sessions SET expires_at=now()-interval '1 second' WHERE id=$1",[expiring.sessionId]);
- await pool.query("UPDATE demo.fair_cycles SET started_at=now()-interval '25 seconds' WHERE id=$1",[expired.id]);
- await gateway('fair-start',expiredRequest,403);
- await gateway('fair-complete',{id:expired.id,sessionId:expiring.sessionId},403);
- assert.equal((await gateway('fair-cancel',{id:expired.id,sessionId:expiring.sessionId})).state,'cancelled');
- await wait(21000);
- for(const cycle of cycles){
-  const input={id:cycle.id,sessionId:cycle.sessionId};
-  const [a,b]=await Promise.all([gateway('fair-complete',input),gateway('fair-complete',input)]);
-  assert.equal(a.depositId,b.depositId);
-  assert.equal(a.realCredits,0);
-  assert.equal(a.origin,'demo');
- }
- assert.equal((await query("SELECT count(*)::int n FROM deposits WHERE user_id=$1 AND origin='demo'",[owner.id]))[0].n,3);
- assert.equal((await query("SELECT count(*)::int n FROM deposits WHERE user_id=$1 AND origin='real'",[owner.id]))[0].n,0);
- assert.equal((await query('SELECT balance FROM point_wallets WHERE user_id=$1',[owner.id]))[0].balance,String(cycles.reduce((acc,c)=>acc+c.points,0)));
- const abandoned=await gateway('fair-identify',{code:qr});
- await pool.query('UPDATE qr_identifier SET code=$1 WHERE user_id=$2',['ECO-'+randomUUID().replaceAll('-','').toUpperCase(),owner.id]);
- await gateway('fair-identify',{code:qr},404);
- await gateway('fair-start',{sessionId:abandoned.sessionId,requestId:randomUUID(),material:'PAPEL'},403);
- console.log('✓ QR de conta, PET/metal/papel, cancelamento, expiração, rotação, repetição concorrente e saldo isolado');
 }finally{await pool.end();}

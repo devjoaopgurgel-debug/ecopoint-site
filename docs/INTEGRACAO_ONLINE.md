@@ -2,7 +2,7 @@
 
 O gateway 3D continua protegido pelo login `ecopoint`. A leitura usa o QR pessoal de uma conta verificada e ativa. O navegador recebe uma sessão temporária e o rótulo genérico “Conta ECOPOINT”. A operação guarda o identificador interno da conta e a impressão digital do QR no banco demonstrativo. Nome, e-mail e QR em texto não são copiados para ele. A troca do QR e o bloqueio da conta são verificados de novo no início e na conclusão.
 
-O servidor determina peso e pontos simulados (PET 38 g/3 pts, metal 24 g/4 pts, papel 15 g/1 pt). O 3D usa as animações existentes e comunica a conclusão. Operações online são gravadas em `online_demo.cycles`; para contabilizar pontos simulados, considere somente `state='completed'`. O painel normal continua consultando histórico e saldos reais. O fluxo de feira permanece local e conserva seus pontos fictícios já existentes.
+O servidor determina peso e pontos simulados (PET 38 g/3 pts, metal 24 g/4 pts, papel 15 g/1 pt). O 3D usa as animações existentes e comunica a conclusão. Operações online são gravadas em `online_demo.cycles`; para contabilizar pontos simulados, considere somente `state='completed'`. O painel normal continua consultando histórico e saldos reais.
 
 ## Recursos Neon a criar após autorização
 
@@ -34,4 +34,4 @@ Preserve `DATABASE_URL` e as variáveis atuais de autenticação, e-mail e certi
 
 ## Testar
 
-Na pasta do site, com Node.js 24 e as dependências Windows instaladas, execute `node --import tsx scripts/test-online-demo.mjs`. Ele cria um PostgreSQL descartável na porta 55496 e testa os handlers reais do site e do gateway por HTTP local. Para a feira, use `INICIAR_ECOPOINT_SITE.bat --verificar` em uma cópia isolada dos dois projetos. Uma configuração antiga conserva a senha local que antes pertencia a `equipe1`, agora com o login `ecopoint`.
+Na pasta do site, com Node.js 24 e as dependências Windows instaladas, execute `node --import tsx scripts/test-online-demo.mjs`. Ele cria um PostgreSQL descartável na porta 55496 e testa os handlers reais do site e do gateway por HTTP local.

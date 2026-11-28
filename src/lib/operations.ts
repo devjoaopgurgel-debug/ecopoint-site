@@ -2,7 +2,6 @@ import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {sql} from 'drizzle-orm';
 import {db} from './db';
 import {demoDb} from './demo-db';
-import {isFairDemo} from './environment';
 import {demonstrationGrams,pointsFor} from './conversion';
 
 import {materials,OperationError,secretHash,type Material} from './operation-contract';
@@ -85,7 +84,7 @@ export async function deposit(machine:string,input:DepositInput){
   const points=status==='review'?0:pointsFor(input.weight,rule.grams_per_point);
   const rows=(await tx.execute<DepositRow>(sql`
    INSERT INTO deposits(machine_id,operation_id,session_id,user_id,material,weight,points,grams_per_point,status,origin)
-   VALUES(${machine},${input.operationId},${input.sessionId},${session.user_id},${input.material},${input.weight},${points},${rule.grams_per_point},${status},${isFairDemo?'demo':'real'})
+   VALUES(${machine},${input.operationId},${input.sessionId},${session.user_id},${input.material},${input.weight},${points},${rule.grams_per_point},${status},'real')
    ON CONFLICT DO NOTHING RETURNING id,session_id,material,weight,points,status`)).rows;
   if(!rows[0])throw new OperationError('Sessão ou identificador já utilizado.');
   await postPoints(tx,session.user_id,points,'deposit',rows[0].id,input.material);

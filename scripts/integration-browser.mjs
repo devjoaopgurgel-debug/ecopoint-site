@@ -126,7 +126,7 @@ try{
  await viewer.locator('canvas').first().waitFor(); await viewer.locator('.loading').waitFor({state:'hidden'});
  await click(viewer,'Demonstrar');
  await viewer.getByText('Integrado online · aguardando identificação',{exact:true}).waitFor();
- assert.equal(await viewer.getByRole('button',{name:'Iniciar ciclo'}).isEnabled(),false);
+ assert.equal(await viewer.getByRole('button',{name:'Demonstrar',exact:true}).isEnabled(),false);
  await click(viewer,'Identificar conta ECOPOINT');
  await viewer.locator('input[placeholder="ECO-…"]').fill(code);
  await click(viewer,'OK');
@@ -149,7 +149,7 @@ try{
     await route.abort('connectionreset');
    },{times:1});
   }
-  await click(viewer,'Iniciar ciclo');
+  await click(viewer,'Demonstrar');
   if(material==='Metal'){
    await viewer.getByRole('button',{name:'Conferir ciclo anterior'}).waitFor({timeout:90000});
    await viewer.reload();
@@ -198,17 +198,17 @@ try{
  assert.equal(await panel.locator('tbody tr').count(),3);
  await page.screenshot({path:join(dir,'20-admin-isolado.png')});
  await viewer.bringToFront();
- await click(viewer,'Demonstrar');await viewer.getByLabel('Amostra virtual').selectOption('unknown');
- await click(viewer,'Iniciar ciclo');await viewer.getByText(/Objeto devolvido, sem pontuação/).first().waitFor({timeout:60000});
+ await click(viewer,'Demonstrar');await viewer.getByLabel('Amostra virtual').selectOption('mismatch');
+ await click(viewer,'Demonstrar');await viewer.getByText(/Objeto devolvido, sem pontuação/).first().waitFor({timeout:60000});
  await click(viewer,'Demonstrar');await viewer.getByLabel('Amostra virtual').selectOption('standard');
- await click(viewer,'Iniciar ciclo');await click(viewer,'Cancelar ciclo');
+ await click(viewer,'Demonstrar');await click(viewer,'Cancelar ciclo');
  await viewer.getByText(/Cancelamento confirmado pelo servidor/).waitFor();
  assert.equal((await demo.query("SELECT count(*)::int n FROM online_demo.cycles WHERE state='cancelled'")).rows[0].n,1);
  await viewer.route('**/api/demo/status',route=>route.abort());
  await viewer.reload();await viewer.getByText('Integração indisponível',{exact:true}).waitFor();
- await click(viewer,'Demonstrar');assert.equal(await viewer.getByRole('button',{name:'Iniciar ciclo'}).isEnabled(),false);
+ await click(viewer,'Demonstrar');assert.equal(await viewer.getByRole('button',{name:'Demonstrar',exact:true}).isEnabled(),false);
  await viewer.getByLabel('Modo da demonstração').selectOption('teaching');
- assert.equal(await viewer.getByRole('button',{name:'Iniciar ciclo'}).isEnabled(),true);
+ assert.equal(await viewer.getByRole('button',{name:'Demonstrar',exact:true}).isEnabled(),true);
  assert.deepEqual(await snapshot(),before);
  console.log('Interface · rejeição, cancelamento, indisponibilidade e escolha explícita do modo didático aprovados.');
  step='console isolado'; assert.equal(errors.length,0);
