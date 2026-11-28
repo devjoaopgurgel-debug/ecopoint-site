@@ -50,7 +50,7 @@ export async function certificatePdf(certificate:Certificate) {
  page.drawText(date,{x:768*scale,y:top(934),size:13,font:textFont,color:green});
  const centered=(value:string,y:number,n:number)=>page.drawText(value,{x:(page.getWidth()-textFont.widthOfTextAtSize(value,n))/2,y:top(y),size:n,font:textFont,color:green});
  if(!certificate.signed)centered('Versão demonstrativa · assinaturas gráficas pendentes',759,12);
- if(certificate.edition==='2026-virtual')centered('Participação demonstrativa na máquina virtual ECOPOINT',672,11);
+ if(certificate.edition==='2026-virtual')centered('Participação demonstrativa na máquina virtual ECOPOINT',692,11);
  centered('Código de emissão '+certificate.id,973,8);
  pdf.setTitle('Certificado de participação sustentável – ECOPOINT');
  pdf.setProducer('ECOPOINT');
