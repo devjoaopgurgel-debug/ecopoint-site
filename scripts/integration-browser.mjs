@@ -106,6 +106,8 @@ try{
  const code=await page.locator('.qr-meta .code').innerText();
  const qrImage=await page.locator('img.qr').getAttribute('src');
  assert.match(code,/^ECO-[A-F0-9]{32}$/);
+ await page.getByRole('link',{name:'Ver minhas simulações da máquina 3D'}).click();
+ await page.locator('#simulacoes .empty').waitFor();
  await viewer.addInitScript(({src})=>{
   navigator.mediaDevices.getUserMedia=async()=>{
    const img=new Image();img.src=src;await img.decode();
@@ -160,6 +162,13 @@ try{
   }
   await viewer.getByText('Simulação online registrada · +'+expected+(expected===1?' ponto simulado':' pontos simulados'),{exact:false}).waitFor({timeout:70000});
   await viewer.getByText('Operação registrada',{exact:true}).waitFor();
+  if(material==='Plástico'){
+   await page.bringToFront();
+   await page.locator('#simulacoes tbody tr').getByText('PET',{exact:true}).waitFor({timeout:36000});
+   await viewer.bringToFront();
+   const link=viewer.getByRole('link',{name:'Ver registro no site'});
+   assert.equal(await link.getAttribute('href'),'/api/demo/history');
+  }
   if(material==='Metal'){
    await click(viewer,'Recursos');await viewer.getByPlaceholder('ECO-…').fill(code);await click(viewer,'OK');
    await viewer.getByText('Usuário identificado: Conta ECOPOINT',{exact:true}).waitFor();

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {onlineDemoEnabled} from '@/lib/online-demo';
 import {QrCode} from 'lucide-react';
 import {sql} from 'drizzle-orm';
 import {db} from '@/lib/db';
@@ -24,7 +25,7 @@ export default async function Dashboard(){
    </section>
    <section className="qr-shortcut"><QrCode size={25} aria-hidden/><h2>Seu QR Code</h2><p>Use o código para se identificar na máquina.</p><div><Link className="button" href="/painel/qr">Abrir meu QR Code</Link></div></section>
   </div>
- <section className="panel"><div className="section-head"><div><h2>Atividades recentes</h2><small>Última reciclagem: {date(t.last)}</small></div><Link href="/painel/historico">Ver histórico</Link></div>{recent.rows.length?<ul className="rows">{recent.rows.map(x=><li key={x.id}><b>{x.material} · {number(x.weight)} g</b><span>{date(x.created_at)} · {status(x.status)} · {status(x.origin)} · +{x.points} pts</span></li>)}</ul>:<Empty>Seu histórico ainda está vazio. O primeiro depósito aparecerá aqui.</Empty>}</section>
+ <section className="panel"><div className="section-head"><div><h2>Depósitos recentes</h2><small>Última reciclagem: {date(t.last)}</small></div><Link href="/painel/historico">Ver histórico</Link></div>{recent.rows.length?<ul className="rows">{recent.rows.map(x=><li key={x.id}><b>{x.material} · {number(x.weight)} g</b><span>{date(x.created_at)} · {status(x.status)} · {status(x.origin)} · +{x.points} pts</span></li>)}</ul>:<Empty>Você ainda não tem depósitos registrados.</Empty>}{onlineDemoEnabled&&<Link href="/painel/historico#simulacoes">Ver minhas simulações da máquina 3D</Link>}</section>
  <div className="dashboard-overview"><section className="panel"><h2>Materiais por peso</h2>{byMaterial.rows.length?<ul className="rows">{byMaterial.rows.map(row=><li key={row.material}><span>{row.material}</span><meter min={0} max={max} value={Number(row.weight)} aria-label={row.material}/><b>{number(row.weight)} g</b></li>)}</ul>:<Empty>Assim que houver depósitos confirmados, o peso aparecerá aqui.</Empty>}</section>
  <section className="panel"><h2>Conquistas</h2><p>{awards.rows[0].certs} certificado(s) · {awards.rows[0].badges} selo(s)</p><Link href="/painel/recompensas">Abrir minhas conquistas</Link></section></div></>;
 }

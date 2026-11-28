@@ -150,7 +150,10 @@ async function main(){
  await viewer.getByText('Usuário identificado: Visitante',{exact:true}).waitFor();
  await click(viewer,'Remover identificação');await click(viewer,'Ler QR Code');
  await viewer.getByText('Usuário identificado: Visitante',{exact:true}).waitFor();
- report('Login único, QR manual e leitor óptico com vídeo controlado.');
+ await click(viewer,'Remover identificação');
+ await viewer.getByPlaceholder('ECO-…').fill(code);await click(viewer,'OK');
+ await viewer.getByText('Usuário identificado: Visitante',{exact:true}).waitFor();
+ report('Login único, leitor óptico e identificação manual ativa para os três ciclos locais.');
 
  for(const [material,key,image] of [['Plástico','PET','07-prensa-pet'],['Metal','METAL','08-direcionamento-metal'],['Papel','PAPEL','09-desvio-papel']]){
   section='Ciclo '+key;
