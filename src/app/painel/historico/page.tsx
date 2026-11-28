@@ -12,9 +12,9 @@ import {RefreshSimulations} from './refresh';
 const states:Record<string,string>={completed:'Registrada',cancelled:'Cancelada',started:'Iniciada',expired:'Expirada'};
 async function Simulations({subject}:{subject:string}){
  const rows=await personalSimulations(subject).catch(()=>null);
- return <section id="simulacoes" className="panel"><div className="section-head"><h2>Simulações ECOPOINT</h2><RefreshSimulations/></div><p>Últimas 30 operações da máquina virtual. Os créditos concluídos aparecem na carteira demonstrativa.</p>
-  {rows===null?<p role="status">O histórico demonstrativo está temporariamente indisponível.</p>:rows.length?
-   <RecordTable columns={['Material','Massa simulada','Pontos simulados','Resultado','Data','Operação']} rows={rows.map(row=>[row.material,row.weight+' g',row.points,states[row.state],date(row.time),row.id])}/>:
+ return <section id="simulacoes" className="panel"><div className="section-head"><h2>Simulações ECOPOINT</h2><RefreshSimulations/></div><p>Últimas 30 operações da máquina virtual. Os créditos concluídos aparecem em Meus pontos.</p>
+  {rows===null?<p role="status">O histórico da máquina está temporariamente indisponível.</p>:rows.length?
+   <RecordTable columns={['Material','Massa simulada','Pontos ECOPOINT','Resultado','Data','Operação']} rows={rows.map(row=>[row.material,row.weight+' g',row.points,states[row.state],date(row.time),row.id])}/>:
    <Empty>Você ainda não tem simulações vinculadas ao seu QR Code.</Empty>}</section>;
 }
 const filter=z.object({...period,material:z.enum(materials).optional().catch(undefined),status:z.enum(['confirmed','review','rejected','cancelled']).optional().catch(undefined)});

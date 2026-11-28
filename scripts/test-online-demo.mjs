@@ -58,6 +58,10 @@ try{
  await demo.query(await fixture('infra/online-demo/storage.sql'));
  await demo.query(await fixture('infra/online-demo/002_wallet.sql'));
  await live.query(await fixture('infra/online-demo/identity.sql'));
+ await live.query(await fixture('infra/online-demo/003_display_identity.sql'));
+ await demo.query("INSERT INTO online_demo.reward_claims(subject,reward,cost) VALUES ('legacy','guardiao',5)");
+ const retire=await fixture('infra/online-demo/003_retire_cards.sql');await demo.query(retire);await demo.query(retire);
+ assert.equal((await demo.query('SELECT count(*)::int AS n FROM online_demo.card_refunds')).rows[0].n,1);
  await manager.query('ALTER ROLE ecopoint_demo_identity LOGIN PASSWORD '+manager.escapeLiteral(identityPassword));
  await manager.query('ALTER ROLE ecopoint_demo_runtime LOGIN PASSWORD '+manager.escapeLiteral(runtimePassword));
  const active=qr(),unverified=qr(),blocked=qr();
@@ -113,8 +117,8 @@ try{
  }finally{await demo.query('ALTER ROLE ecopoint_demo_runtime LOGIN');}
  assert.equal((await run('status',undefined)).mode,'online');
  const identified=await run('fair-identify',{code:active.toLowerCase()});
- assert.deepEqual(Object.keys(identified).sort(),['expiresAt','firstName','scope','sessionId']);
- assert.equal(identified.firstName,'Conta ECOPOINT');assert.equal(identified.scope,'online');
+ assert.deepEqual(Object.keys(identified).sort(),['balance','expiresAt','firstName','scope','sessionId']);
+ assert.equal(identified.firstName,'Pessoa');assert.equal(identified.balance,0);assert.equal(identified.scope,'online');
  const sessionId=identified.sessionId;
  await run('fair-start',{sessionId,material:'PET',requestId:randomUUID(),points:99},400);
  for(const [material,weight,points] of [['PET',38,3],['METAL',24,4],['PAPEL',15,1]]){
@@ -130,7 +134,7 @@ try{
   await demo.query("UPDATE online_demo.cycles SET started_at=now()-interval '21 seconds' WHERE id=$1",[completion.id]);
   const results=await Promise.all([run('fair-complete',completion),run('fair-complete',completion)]);
   assert.deepEqual(results[0],results[1]);
-  assert.equal(results[0].state,'completed');assert.equal(results[0].realCredits,0);
+  assert.equal(results[0].state,'completed');assert.equal(results[0].realCredits,0);assert.equal(results[0].firstName,'Pessoa');assert.equal(results[0].balance,{PET:3,METAL:7,PAPEL:8}[material]);
   await response(bridge('result?id='+completion.id),404);
  }
  const online=await import('../src/lib/online-demo.ts');
@@ -138,16 +142,11 @@ try{
  assert.equal((await online.personalSimulations('sample')).filter(x=>x.state==='completed').length,3);
  assert.equal((await online.simulationTotals()).reduce((total,row)=>total+row.points,0),8);
  assert.equal((await run('status',undefined)).mode,'online');
- const {demoWallet,claimDemoReward}=await import('../src/lib/demo-wallet.ts');
+ const {demoWallet}=await import('../src/lib/demo-wallet.ts');
  const wallet=await demoWallet('sample');
  assert.deepEqual([wallet.balance,Number(wallet.earned),Number(wallet.grams),wallet.cycles,wallet.badges.find(b=>b.code==='reciclador').value].map(Number),[8,8,77,3,3]);
  assert.equal(wallet.badges.filter(b=>Number(b.value)>=b.goal).length,5);
  assert.equal((await demoWallet('other')).balance,0);
- await assert.rejects(claimDemoReward('other','guardiao'),{status:409});
- const claims=await Promise.all([claimDemoReward('sample','guardiao'),claimDemoReward('sample','guardiao')]);
- assert.equal(claims[0].id,claims[1].id);
- const afterClaim=await demoWallet('sample');assert.equal(afterClaim.balance,3);assert.equal(afterClaim.ledger.filter(e=>e.amount<0).length,1);
- await assert.rejects(claimDemoReward('sample','embaixador'),{status:409});
  // Import from the pre-wallet schema, using only identities selected by the migration.
  const previousSession=(await demo.query("INSERT INTO online_demo.sessions(subject,qr_hash) VALUES ('legacy',repeat('a',64)) RETURNING id")).rows[0].id;
  await demo.query(`INSERT INTO online_demo.cycles(request_id,session_id,material,weight,simulated_points,state,finished_at)
@@ -155,18 +154,9 @@ try{
  const backfill=await fixture('infra/online-demo/backfill.sql');assert.equal((await demo.query(backfill,[[]])).rowCount,0);
  assert.equal((await demo.query(backfill,[['legacy']])).rowCount,1);assert.equal((await demo.query(backfill,[['legacy']])).rowCount,0);
  assert.equal((await demoWallet('legacy')).balance,3);
- // Two different cards are individually affordable but exceed this fixture's combined balance.
- await demo.query(`INSERT INTO online_demo.cycles(request_id,session_id,material,weight,simulated_points,state,finished_at)
- SELECT gen_random_uuid(),$1,'PET',38,3,'completed',now() FROM generate_series(1,4)`,[previousSession]);
- await demo.query(backfill,[['legacy']]);assert.equal((await demoWallet('legacy')).balance,15);
- const competing=await Promise.allSettled(['guardiao','embaixador'].map(code=>claimDemoReward('legacy',code)));
- assert.equal(competing.filter(x=>x.status==='fulfilled').length,1);
- assert.equal(competing.find(x=>x.status==='rejected').reason.status,409);
- const competingWallet=await demoWallet('legacy');
- assert.ok([3,10].includes(competingWallet.balance));
- assert.equal(competingWallet.rewards.filter(r=>r.claimed_at).length,1);
-
- console.log('Carteira: créditos anteriores e novos, isolamento, selos, concorrência e débito único aprovados.');
+ const legacy=await demoWallet('legacy');assert.equal(legacy.ledger.filter(e=>e.amount===5).length,1);assert.equal(legacy.ledger.filter(e=>e.amount===-5).length,1);
+ assert.equal((await run('fair-identify',{code:active})).balance,8);
+ console.log('Saldo confirmado, créditos antigos, débito histórico e estorno único verificados.');
  const cancel=await run('fair-start',{sessionId,requestId:randomUUID(),material:'METAL'});
  const cancelled=await run('fair-cancel',{sessionId,id:cancel.id});
  assert.equal(cancelled.state,'cancelled');assert.equal(cancelled.points,0);assert.equal(cancelled.simulated_points,0);

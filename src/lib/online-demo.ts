@@ -50,8 +50,15 @@ async function identification(client:pg.PoolClient,pool:pg.Pool,id:string){
  const {rows:[session]}=await client.query<Identification>(`SELECT subject,qr_hash,expires_at>now() AS fresh
   FROM online_demo.sessions WHERE id=$1`,[id]);
  if(!session?.fresh)throw new OperationError('Identificação expirada. Leia o QR novamente.',403);
- const {rows:[match]}=await pool.query<{valid:boolean}>('SELECT demo_identity.valid($1,$2) AS valid',[session.subject,session.qr_hash]);
- if(!match?.valid)throw new OperationError('Identificação revogada. Leia o QR novamente.',403);
+ const {rows:[match]}=await pool.query<{name:string|null}>('SELECT demo_identity.display_name($1,$2) AS name',[session.subject,session.qr_hash]);
+ if(match?.name==null)throw new OperationError('Identificação revogada. Leia o QR novamente.',403);
+ return {subject:session.subject,firstName:match.name};
+}
+async function balance(client:pg.PoolClient,subject:string){
+ const {rows:[row]}=await client.query<{available:string}>(`SELECT
+ COALESCE((SELECT sum(points) FROM online_demo.credits WHERE subject=$1),0)
+ -COALESCE((SELECT sum(cost) FROM online_demo.card_charges WHERE subject=$1 AND refunded_at IS NULL),0) AS available`,[subject]);
+ return Number(row.available);
 }
 function result(cycle:Cycle){
  const points=cycle.state==='cancelled'?0:cycle.simulated_points;
@@ -85,7 +92,8 @@ export async function onlineDemoOperation(action:string,body:unknown){
    if(!account?.id)throw new OperationError('Código indisponível ou substituído.',404);
    const {rows:[session]}=await client.query(`INSERT INTO online_demo.sessions(subject,qr_hash) VALUES($1,$2) RETURNING id,expires_at`,
     [account.id,secretHash(code)]);
-   return {sessionId:session.id,expiresAt:session.expires_at,firstName:'Conta ECOPOINT',scope:'online'};
+   const person=await identification(client,identity,session.id);
+   return {sessionId:session.id,expiresAt:session.expires_at,firstName:person.firstName,balance:await balance(client,person.subject),scope:'online'};
   }
   if(action==='result'){
    const {id}=anonymousCycle.parse(body);
@@ -97,6 +105,7 @@ export async function onlineDemoOperation(action:string,body:unknown){
   try{
    await client.query("SET LOCAL statement_timeout='5s'; SET LOCAL lock_timeout='2s'");
    let cycle:Cycle;
+   let person:{subject:string;firstName:string}|undefined;
    if(action==='fair-start'||action==='start'){
     const input=action==='fair-start'?linkedStart.parse(body):{...start.parse(body),sessionId:null};
     if(input.sessionId){
@@ -132,7 +141,7 @@ export async function onlineDemoOperation(action:string,body:unknown){
       cycle.state='cancelled';
      }
     }else{
-     if(input.sessionId)await identification(client,identity,input.sessionId);
+     if(input.sessionId)person=await identification(client,identity,input.sessionId);
      if(cycle.state!=='completed'){
       if(cycle.state!=='started'||!cycle.elapsed||!cycle.fresh)throw new OperationError('O ciclo ainda não pode ser concluído.');
       await client.query("UPDATE online_demo.cycles SET state='completed',finished_at=now() WHERE id=$1",[input.id]);
@@ -140,8 +149,9 @@ export async function onlineDemoOperation(action:string,body:unknown){
      }
     }
    }
+   const display=person&&cycle.state==='completed'?{firstName:person.firstName,balance:await balance(client,person.subject)}:{};
    await client.query('COMMIT');
-   return result(cycle);
+   return {...result(cycle),...display};
   }catch(error){await client.query('ROLLBACK');throw error;}
  }finally{client.release();}
 }

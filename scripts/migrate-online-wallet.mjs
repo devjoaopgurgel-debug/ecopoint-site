@@ -13,6 +13,7 @@ export async function migrateOnlineWallet(identity,store,apply=false){
   try{
    await store.query("SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='25s'");
    await store.query('LOCK TABLE online_demo.cycles IN SHARE ROW EXCLUSIVE MODE');
+   assert.equal((await store.query("SELECT to_regclass('online_demo.card_refunds') IS NULL AS initial")).rows[0].initial,true,'Carteira já atualizada para a revisão 003.');
    await store.query(ddl);
    const subjects=(await store.query("SELECT DISTINCT s.subject FROM online_demo.sessions s JOIN online_demo.cycles c ON s.id=c.session_id WHERE c.state='completed'")).rows.map(r=>r.subject);
    const ids=(await identity.query(`SELECT id FROM public."user" WHERE id=ANY($1::text[]) AND "emailVerified" AND NOT blocked

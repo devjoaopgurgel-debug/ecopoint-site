@@ -61,10 +61,10 @@ async function Users({f,actor}:{f:z.infer<typeof filters>;actor:string}){
 }
 async function OnlineTotals(){
  const [data,w]=await Promise.all([simulationTotals().catch(()=>null),walletIndicators().catch(()=>null)]);
- return <section className="panel"><h2>Máquina virtual · demonstrações online</h2><p>Atividade recebida pelo servidor. Capacidade dos recipientes, alertas e rejeições aparecem no visualizador de cada sessão.</p>
+ return <section className="panel"><h2>Atividades da máquina virtual</h2><p>Atividade recebida pelo servidor. Capacidade dos recipientes, alertas e rejeições aparecem no visualizador de cada sessão.</p>
   {data&&<p>{data.reduce((total,row)=>total+row.operations,0)} operações simuladas · {data.reduce((total,row)=>total+row.grams,0)} g de massa concluída</p>}
- {w&&<p>{w.people} participantes · {w.earned} pontos demonstrativos concedidos · {w.spent} utilizados · {w.claims} resgates digitais · {w.badges} selos desbloqueados</p>}
- {data===null?<p role="status">Dados demonstrativos temporariamente indisponíveis.</p>:
+ {w&&<p>{w.people} participantes · {w.earned} pontos ECOPOINT concedidos · {w.spent} utilizados · {w.claims} resgates anteriores · {w.badges} selos desbloqueados</p>}
+ {data===null?<p role="status">Dados da máquina virtual temporariamente indisponíveis.</p>:
    <Table columns={['Material','Concluídas','Massa simulada','Pontos simulados','Canceladas','Última atividade']} rows={data.map(x=>[x.material,x.completed,x.grams+' g',x.points,x.cancelled,date(x.last)])}/>}</section>;
 }
 async function Deposits({f}:{f:z.infer<typeof filters>}){
@@ -76,7 +76,7 @@ async function Deposits({f}:{f:z.infer<typeof filters>}){
  const demo=onlineDemoEnabled?[]:(await db.execute<{id:string;material:string;status:string;simulated_grams:number|null;created_at:Date}>(sql`SELECT * FROM demo.operations ORDER BY created_at DESC LIMIT 40`)).rows;
  return <><section className="panel"><h2>Depósitos vinculados a contas</h2><form className="filters"><Hidden name="tab" value="depositos"/><Hidden name="machine" value={f.machine??''}/><Hidden name="user" value={f.user??''}/><DateInputs f={f}/><label>Material<select name="material" defaultValue={f.material??''}><option value="">Todos</option>{materials.map(x=><option key={x}>{x}</option>)}</select></label><label>Status<select name="status" defaultValue={f.status??''}><option value="">Todos</option><option value="confirmed">Confirmado</option><option value="review">Aguardando revisão</option><option value="rejected">Rejeitado</option><option value="cancelled">Cancelado</option></select></label><button>Filtrar</button></form><Table columns={['Usuário','Máquina','Material','Peso','Pontos','Origem','Status','Data','Operação']} rows={data.slice(0,pageSize).map(x=>[x.user_name,x.machine_name,x.material,x.weight+' g',x.points,status(x.origin),status(x.status),date(x.created_at),<details className="row-detail"><summary>Detalhes</summary><small className="code">{x.id}</small>{x.review_reason&&<p>{x.review_reason}</p>}
  {x.status==='review'&&<AdminForm operation="review_deposit" label="Registrar revisão"><Hidden name="id" value={x.id}/><label>Decisão<select name="decision"><option value="confirmed">Aprovar</option><option value="rejected">Rejeitar</option><option value="cancelled">Cancelar</option></select></label><label>Justificativa<input name="reason" required minLength={3}/></label></AdminForm>}</details>])}/><Pagination f={{...f,tab:'depositos'}} more={data.length>pageSize}/></section>
- {onlineDemoEnabled?<OnlineTotals/>:<section className="panel"><h2>Eventos do simulador</h2><p>Operações demonstrativas. Créditos reais: zero.</p><Table columns={['Material','Peso simulado','Estado','Data','Operação']} rows={demo.map(x=>[x.material,x.simulated_grams??'—',x.status==='started'?'Iniciada':'Concluída',date(x.created_at),x.id])}/></section>}</>;
+ {onlineDemoEnabled?<OnlineTotals/>:<section className="panel"><h2>Eventos do simulador</h2><p>Operações virtuais, sem crédito para resgate físico.</p><Table columns={['Material','Peso simulado','Estado','Data','Operação']} rows={demo.map(x=>[x.material,x.simulated_grams??'—',x.status==='started'?'Iniciada':'Concluída',date(x.created_at),x.id])}/></section>}</>;
 }
 async function Points({f}:{f:z.infer<typeof filters>}){
  const [rules,users,entries]=await Promise.all([

@@ -1,3 +1,4 @@
+import {observeDisplay,hasLine} from './test-display-browser.mjs';
 
 import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -56,7 +57,9 @@ try{
  }
  await demo.query(await readFile(join(site,'infra/online-demo/storage.sql'),'utf8'));
  await demo.query(await readFile(join(site,'infra/online-demo/002_wallet.sql'),'utf8'));
+ await demo.query(await readFile(join(site,'infra/online-demo/003_retire_cards.sql'),'utf8'));
  await main.query(await readFile(join(site,'infra/online-demo/identity.sql'),'utf8'));
+ await main.query(await readFile(join(site,'infra/online-demo/003_display_identity.sql'),'utf8'));
  await maintenance.query('ALTER ROLE ecopoint_demo_runtime LOGIN PASSWORD '+maintenance.escapeLiteral(runtime));
  await maintenance.query('ALTER ROLE ecopoint_demo_identity LOGIN PASSWORD '+maintenance.escapeLiteral(identity));
  const env={...process.env, NODE_ENV:'development',NEXT_TELEMETRY_DISABLED:'1',
@@ -86,6 +89,7 @@ try{
   });
  }
  const page=await web.newPage(), viewer=await machine.newPage();
+ await observeDisplay(viewer);
  for(const target of [page,viewer])target.on('pageerror',()=>errors.push('JavaScript'));
  step='cadastro e código QR no site';
  await page.goto(a);
@@ -137,10 +141,11 @@ try{
  await click(viewer,'Identificar conta ECOPOINT');
  await viewer.locator('input[placeholder="ECO-…"]').fill(code);
  await click(viewer,'OK');
- await viewer.getByText('Usuário identificado: Conta ECOPOINT',{exact:true}).waitFor();
+ await viewer.getByText('Usuário identificado: Pessoa',{exact:true}).waitFor();
+ await hasLine(viewer,'Olá, Pessoa!');await hasLine(viewer,'Seus pontos: 0');
  await click(viewer,'Remover identificação');
  await click(viewer,'Ler QR Code');
- await viewer.getByText('Usuário identificado: Conta ECOPOINT',{exact:true}).waitFor();
+ await viewer.getByText('Usuário identificado: Pessoa',{exact:true}).waitFor();
  await viewer.screenshot({path:join(dir,'17-identificacao-integracao-isolada.png')});
  console.log('Chrome · login privado, QR manual e leitura de QR por vídeo de teste aprovados.');
  
@@ -173,8 +178,9 @@ try{
     await viewer.screenshot({path:join(dir,name+'-isolado.png')});
    }
   }
-  await viewer.getByText('Simulação online registrada · +'+expected+(expected===1?' ponto simulado':' pontos simulados'),{exact:false}).waitFor({timeout:70000});
+  await viewer.getByText('Reciclagem virtual registrada · +'+expected+(expected===1?' ponto ECOPOINT':' pontos ECOPOINT'),{exact:false}).waitFor({timeout:70000});
   await viewer.getByText('Operação registrada',{exact:true}).waitFor();
+  await hasLine(viewer,'Saldo atualizado: '+({'Plástico':3,Metal:7,Papel:8}[material])+' pts');await hasLine(viewer,'Obrigado por reciclar, Pessoa!');
   if(material==='Plástico'){
    await page.bringToFront();
    await page.locator('#simulacoes tbody tr').getByText('PET',{exact:true}).waitFor({timeout:36000});
@@ -184,9 +190,9 @@ try{
   }
   if(material==='Metal'){
    await click(viewer,'Recursos');await viewer.getByPlaceholder('ECO-…').fill(code);await click(viewer,'OK');
-   await viewer.getByText('Usuário identificado: Conta ECOPOINT',{exact:true}).waitFor();
+   await viewer.getByText('Usuário identificado: Pessoa',{exact:true}).waitFor();
   }
-  console.log('Chrome · '+material+' registrado com '+expected+' pontos simulados.');
+  console.log('Chrome · '+material+' registrado com '+expected+' pontos ECOPOINT.');
  }
  await viewer.screenshot({path:join(dir,'18-pontuacao-integracao-isolada.png')});
  step='carteira e resgate digitais';
@@ -194,12 +200,9 @@ try{
  await dashboard.bringToFront();await dashboard.locator('#carteira-virtual').getByText('8 pts',{exact:true}).waitFor({timeout:45000});await dashboard.close();
  await page.goto(a+'/painel');await wallet.getByText('8 pts',{exact:true}).waitFor();
  await page.goto(a+'/painel/perfil');await wallet.getByText('Primeira garrafa PET',{exact:true}).waitFor();
- await page.goto(a+'/painel/recompensas');await wallet.getByRole('article').first().getByRole('button',{name:'Resgatar cartão'}).click();
- await page.getByRole('dialog',{name:'Confirmar resgate'}).getByRole('button',{name:'Confirmar resgate'}).click();
- await wallet.getByText('Resgate confirmado',{exact:true}).waitFor();
- await page.goto(a+'/painel/pontos');await wallet.getByText('-5 pts',{exact:true}).waitFor();
- await wallet.getByText('3 pts',{exact:true}).waitFor();
- console.log('Navegador · painel, perfil, resgate confirmado e débito demonstrativo de cinco pontos verificados.');
+ await page.goto(a+'/painel/recompensas');await page.getByRole('heading',{name:'Coleção de selos'}).waitFor();
+ assert.equal(await page.getByText('Cartão digital Guardião ECOPOINT').count(),0);
+ console.log('Recompensas originais e saldo acumulado verificados.');
  step='comparação da carteira e extrato';
  assert.deepEqual(await snapshot(),before);
  step='conferência dos três registros separados';
@@ -217,11 +220,12 @@ try{
  await page.getByText('Nenhum depósito encontrado para estes filtros.').waitFor();
  await page.screenshot({path:join(dir,'19-historico-isolado.png')});
  await main.query('UPDATE public."user" SET role=$1 WHERE id=$2',['admin',state.id]);
- await page.goto(a+'/painel/admin?tab=depositos');
- const panel=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Máquina virtual · demonstrações online'})});
+ step='administração';await page.goto(a+'/painel/admin?tab=depositos');
+ const panel=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Atividades da máquina virtual'})});
  assert.equal(await panel.locator('tbody tr').count(),3);
  await page.screenshot({path:join(dir,'20-admin-isolado.png')});
  await viewer.bringToFront();
+ if(await viewer.getByText('Integrado online · aguardando identificação',{exact:true}).isVisible()){await click(viewer,'Recursos');await viewer.getByPlaceholder('ECO-…').fill(code);await click(viewer,'OK');await viewer.getByText('Usuário identificado: Pessoa',{exact:true}).waitFor();}
  await click(viewer,'Demonstrar');await viewer.getByLabel('Amostra virtual').selectOption('mismatch');
  await click(viewer,'Demonstrar');await viewer.getByText(/Objeto devolvido, sem pontuação/).first().waitFor({timeout:60000});
  await click(viewer,'Demonstrar');await viewer.getByLabel('Amostra virtual').selectOption('standard');

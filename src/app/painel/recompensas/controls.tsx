@@ -16,19 +16,19 @@ async function send(body:object){
  if(!response.ok){const result=await response.json().catch(()=>null);throw Error(result?.error??'A operação está indisponível.');}
 }
 
-export function CertificateForm({name,id,virtual=false}:{name:string;id?:string;virtual?:boolean}){
+export function CertificateForm({name,id}:{name:string;id?:string}){
  const router=useRouter();
  const dialog=useRef<HTMLDialogElement>(null);
  const [value,setValue]=useState(name),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- return <><button type="button" onClick={()=>{setValue(name);setConfirm(false);setError('');dialog.current?.showModal();}}>{id?'Corrigir nome':virtual?'Emitir certificado demonstrativo':'Emitir certificado'}</button>
- <dialog className="panel certificate-dialog" ref={dialog} aria-label="Confirmar certificado">
+ return <><button type="button" onClick={()=>{setValue(name);setConfirm(false);setError('');dialog.current?.showModal();}}>{id?'Corrigir nome':'Emitir certificado'}</button>
+ <dialog className="panel certificate-dialog" ref={dialog} aria-labelledby="certificate-title">
  <form onSubmit={async event=>{
   event.preventDefault();if(!confirm||busy)return;
   setBusy(true);setError('');
-  try{await send({op:virtual?'demo-certificate':'certificate',name:value,replace:id??null,confirm});dialog.current?.close();router.refresh();}
+  try{await send({op:'certificate',name:value,replace:id??null,confirm});dialog.current?.close();router.refresh();}
   catch(e){setError(e instanceof Error?e.message:'Tente novamente.');}finally{setBusy(false);}
  }}>
-  <h2>Confirme seu nome completo</h2>
+  <h2 id="certificate-title">Confirme seu nome completo</h2>
   <p>Antes de emitir seu certificado, confira a ortografia. O nome aparecerá com os acentos e a grafia que você confirmar.</p>
   <label>Nome completo<input required autoComplete="name" maxLength={120} value={value} onChange={event=>{setValue(event.target.value);setConfirm(false);}}/></label>
   <p aria-live="polite"><b>Prévia</b><br/>{value.trim().replace(/\s+/g,' ')||'—'}</p>

@@ -1,4 +1,3 @@
-import {DemoSection} from '../demo-section';
 import {sql} from 'drizzle-orm';
 import {BadgeMark} from './badge-mark';
 import {db} from '@/lib/db';
@@ -20,7 +19,7 @@ export default async function Rewards(){
  const revoked=certificates.rows.some(c=>c.status==='revoked')&&!active;
  const owned=badges.rows.filter(b=>b.claimed_at);
  return <><PageHead title="Recompensas" description="Certificado de participação e selos digitais da ECOPOINT."/>
- <DemoSection user={user} section="recompensas"/><section className="panel certificate-card"><div><h2>Certificado de participação</h2><p>Emissão gratuita, sem débito no saldo.</p>
+ <section className="panel certificate-card"><div><h2>Certificado de participação</h2><p>Emissão gratuita, sem débito no saldo.</p>
  {active&&<p><strong>{active.name}</strong><br/><small>Emitido em {date(active.created_at)}{active.signed?'':' · versão demonstrativa sem assinaturas'}</small><br/><small className="code">Código {active.id}</small></p>}
  {revoked&&<p role="status">A emissão desta edição foi revogada. Procure a equipe.</p>}
  <div className="award-actions">
