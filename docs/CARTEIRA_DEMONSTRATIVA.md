@@ -16,4 +16,4 @@ Antes do commit, qualquer erro desfaz a transação. Depois de publicar, restaur
 
 ## Ensaios isolados
 
-Após os builds, execute no site com Node 24: `node --import tsx scripts/test-online-demo.mjs` e `node scripts/integration-browser.mjs`. Os bancos criados para os testes ficam em loopback. As telas atualizam ao retornar à aba, ao navegar e pelo botão Atualizar carteira. O histórico conserva seu acompanhamento temporário entre janelas.
+Após os builds, execute no site com Node 24: `node --import tsx scripts/test-online-demo.mjs` e `node scripts/integration-browser.mjs`. Os bancos criados para os testes ficam em loopback. As telas atualizam ao retornar à aba, ao navegar e pelo botão Atualizar carteira. Em janelas lado a lado, a carteira verifica a cada 30 segundos por até três minutos de atividade. Abas ocultas não consultam o banco. O histórico conserva seu acompanhamento temporário.

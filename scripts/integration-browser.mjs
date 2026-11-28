@@ -101,6 +101,12 @@ try{
  const state=(await main.query('SELECT id FROM public."user" WHERE email=$1',[mail])).rows[0];
  const snapshot=async()=>(await main.query("SELECT (SELECT balance::int FROM public.point_wallets WHERE user_id=$1) AS balance,(SELECT count(*)::int FROM public.point_entries WHERE user_id=$1) AS entries,(SELECT count(*)::int FROM public.deposits WHERE user_id=$1) AS deposits",[state.id])).rows[0];
  const before=await snapshot();
+ // Additional fields are invalid by contract. The session determines the owner and the catalog supplies the cost.
+ for(const extra of [{cost:0},{subject:'other-controlled-fixture'}]){
+  const response=await web.request.post(a+'/api/conquistas',{headers:{Origin:a},data:{op:'demo-reward',code:'guardiao',confirm:true,...extra}});
+  assert.equal(response.status(),400);
+ }
+
  assert.deepEqual(before,{balance:null,entries:0,deposits:0});
  step='leitura do código QR pessoal';
  await page.goto(a+'/painel/qr');
@@ -139,8 +145,14 @@ try{
  console.log('Chrome · login privado, QR manual e leitura de QR por vídeo de teste aprovados.');
  
 
+ let dashboard;
  for(const [material,expected] of [['Plástico',3],['Metal',4],['Papel',1]]){
   step='ciclo '+material;
+  if(material==='Papel'){
+   dashboard=await web.newPage();await dashboard.goto(a+'/painel');
+   await dashboard.locator('#carteira-virtual').getByText('7 pts',{exact:true}).waitFor();
+   await viewer.bringToFront();
+  }
   await click(viewer,'Demonstrar');
   await viewer.getByLabel('Material da demonstração').selectOption(material);
   if(material==='Metal'){
@@ -179,6 +191,7 @@ try{
  await viewer.screenshot({path:join(dir,'18-pontuacao-integracao-isolada.png')});
  step='carteira e resgate digitais';
  const wallet=page.locator('#carteira-virtual');
+ await dashboard.bringToFront();await dashboard.locator('#carteira-virtual').getByText('8 pts',{exact:true}).waitFor({timeout:45000});await dashboard.close();
  await page.goto(a+'/painel');await wallet.getByText('8 pts',{exact:true}).waitFor();
  await page.goto(a+'/painel/perfil');await wallet.getByText('Primeira garrafa PET',{exact:true}).waitFor();
  await page.goto(a+'/painel/recompensas');await wallet.getByRole('article').first().getByRole('button',{name:'Resgatar cartão'}).click();

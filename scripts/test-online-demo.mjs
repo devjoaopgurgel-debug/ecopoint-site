@@ -116,6 +116,7 @@ try{
  assert.deepEqual(Object.keys(identified).sort(),['expiresAt','firstName','scope','sessionId']);
  assert.equal(identified.firstName,'Conta ECOPOINT');assert.equal(identified.scope,'online');
  const sessionId=identified.sessionId;
+ await run('fair-start',{sessionId,material:'PET',requestId:randomUUID(),points:99},400);
  for(const [material,weight,points] of [['PET',38,3],['METAL',24,4],['PAPEL',15,1]]){
   const input={sessionId,requestId:randomUUID(),material};
   const start=await Promise.all([run('fair-start',input),run('fair-start',input)]);
@@ -154,6 +155,17 @@ try{
  const backfill=await fixture('infra/online-demo/backfill.sql');assert.equal((await demo.query(backfill,[[]])).rowCount,0);
  assert.equal((await demo.query(backfill,[['legacy']])).rowCount,1);assert.equal((await demo.query(backfill,[['legacy']])).rowCount,0);
  assert.equal((await demoWallet('legacy')).balance,3);
+ // Two different cards are individually affordable but exceed this fixture's combined balance.
+ await demo.query(`INSERT INTO online_demo.cycles(request_id,session_id,material,weight,simulated_points,state,finished_at)
+ SELECT gen_random_uuid(),$1,'PET',38,3,'completed',now() FROM generate_series(1,4)`,[previousSession]);
+ await demo.query(backfill,[['legacy']]);assert.equal((await demoWallet('legacy')).balance,15);
+ const competing=await Promise.allSettled(['guardiao','embaixador'].map(code=>claimDemoReward('legacy',code)));
+ assert.equal(competing.filter(x=>x.status==='fulfilled').length,1);
+ assert.equal(competing.find(x=>x.status==='rejected').reason.status,409);
+ const competingWallet=await demoWallet('legacy');
+ assert.ok([3,10].includes(competingWallet.balance));
+ assert.equal(competingWallet.rewards.filter(r=>r.claimed_at).length,1);
+
  console.log('Carteira: créditos anteriores e novos, isolamento, selos, concorrência e débito único aprovados.');
  const cancel=await run('fair-start',{sessionId,requestId:randomUUID(),material:'METAL'});
  const cancelled=await run('fair-cancel',{sessionId,id:cancel.id});

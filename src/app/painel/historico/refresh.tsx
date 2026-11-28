@@ -20,15 +20,25 @@ export function RefreshSimulations({history=true}:{history?:boolean}={}){
   };
   const onRestore=(event:PageTransitionEvent)=>{if(event.persisted)onReturn();};
   // Two visible windows can share the screen without producing a focus event.
-  const timer=history?window.setInterval(()=>{
+  const interval=history?15_000:30_000;
+  const onInteraction=()=>{
    const now=Date.now();
-   if(document.visibilityState==='visible'&&now-activeSince<180_000&&now-lastRefresh.current>=15_000)refresh();
-  },15_000):undefined;
+   if(now-activeSince>interval&&now-lastRefresh.current>interval&&document.visibilityState==='visible')refresh();
+   activeSince=now;
+  };
+  const timer=window.setInterval(()=>{
+   const now=Date.now();
+   if(document.visibilityState==='visible'&&now-activeSince<180_000&&now-lastRefresh.current>=interval)refresh();
+  },interval);
+  window.addEventListener('pointerdown',onInteraction);
+  window.addEventListener('keydown',onInteraction);
   window.addEventListener('focus',onReturn);
   window.addEventListener('pageshow',onRestore);
   document.addEventListener('visibilitychange',onReturn);
   return ()=>{
    window.clearInterval(timer);
+   window.removeEventListener('pointerdown',onInteraction);
+   window.removeEventListener('keydown',onInteraction);
    window.removeEventListener('focus',onReturn);
    window.removeEventListener('pageshow',onRestore);
    document.removeEventListener('visibilitychange',onReturn);
